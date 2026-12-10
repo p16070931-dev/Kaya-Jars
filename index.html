@@ -1,0 +1,3008 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>KALAPA — Artisanal Coconut Kaya</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&family=Figtree:wght@500;600&family=Parisienne&display=swap" rel="stylesheet" />
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  }
+}
+</script>
+<style>
+  :root {
+    --ink: #51372B;
+    --hero: #DED5C4;
+    --white: #F6F3EE;
+    --orbit: #EEE8DC;
+    --dark: #17130A;
+    --story: #E7DFD2;
+    --cream: #F3EEE6;
+    --body-brown: #6a4f42;
+    --pill-text: #1d150c;
+    --u: min(calc(100vw / 1440), calc(100vh / 900));
+    --uM: min(calc(100vw / 390), calc(100vh / 844));
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+    touch-action: none;
+    background: #DED5C4;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    user-select: none;
+  }
+
+  #stage {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+  }
+
+  .layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  /* 1. #bg */
+  #bg {
+    background: #DED5C4;
+    z-index: 1;
+  }
+
+  /* 2. #heroImg */
+  #heroImg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 2;
+  }
+
+  /* 3. #heroCv */
+  #heroCv {
+    width: 100%;
+    height: 100%;
+    z-index: 3;
+  }
+
+  #mobileHeroFadeTop,
+  #mobileHeroFadeBottom {
+    display: none;
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 90px;
+    z-index: 3;
+    pointer-events: none;
+  }
+
+  /* 4. #story */
+  #story {
+    z-index: 4;
+    visibility: hidden;
+  }
+
+  #storyVid {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 30% 50%;
+    opacity: 0;
+  }
+
+  /* 5. #dissA */
+  #dissA {
+    width: 100%;
+    height: 100%;
+    z-index: 5;
+    visibility: hidden;
+  }
+
+  /* 6. #glow */
+  #glow {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(calc(18 * var(--u)));
+    mix-blend-mode: screen;
+    transform: translate(-50%, -50%);
+    z-index: 6;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  /* 7. #orbitBack */
+  #orbitBack {
+    z-index: 7;
+    visibility: hidden;
+  }
+
+  #orbitRingSvg {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    overflow: visible;
+  }
+
+  /* 8. #gl */
+  #gl {
+    width: 100%;
+    height: 100%;
+    z-index: 8;
+    visibility: hidden;
+  }
+
+  /* 9. #orbit */
+  #orbit {
+    z-index: 9;
+    visibility: hidden;
+  }
+
+  .serif-title {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    padding-left: 0.2em;
+  }
+
+  .script-line {
+    font-family: 'Parisienne', cursive;
+    font-weight: 400;
+  }
+
+  #orbitTitle {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    font-size: max(20px, calc(36 * var(--u)));
+    line-height: 1;
+    color: var(--ink);
+  }
+
+  #orbitSub {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    font-size: max(17px, calc(30 * var(--u)));
+    line-height: 1.1;
+    color: var(--ink);
+  }
+
+  .orbit-callout {
+    position: absolute;
+    white-space: nowrap;
+    font-size: max(15px, calc(24 * var(--u)));
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    line-height: 1;
+  }
+
+  .orbit-callout b {
+    display: inline-block;
+    width: 0.22em;
+    height: 0.22em;
+    border-radius: 50%;
+    background: var(--ink);
+    opacity: 0.8;
+    margin: 0 0.35em;
+    flex-shrink: 0;
+  }
+
+  /* 10. #chunks */
+  #chunks {
+    z-index: 10;
+    visibility: hidden;
+  }
+
+  .coconut-chunk {
+    position: absolute;
+    background-repeat: no-repeat;
+    will-change: transform, opacity;
+  }
+
+  /* 11. #dissB */
+  #dissB {
+    width: 100%;
+    height: 100%;
+    z-index: 11;
+    visibility: hidden;
+  }
+
+  /* 12. #car */
+  #car {
+    z-index: 12;
+    color: var(--cream);
+    visibility: hidden;
+  }
+
+  #carTitle {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    font-size: max(20px, calc(36 * var(--u)));
+    line-height: 1;
+    color: var(--cream);
+  }
+
+  #carSub {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    font-size: max(16px, calc(25 * var(--u)));
+    line-height: 1.1;
+    color: var(--cream);
+  }
+
+  #carName {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    font-size: max(24px, calc(38 * var(--u)));
+    line-height: 1.1;
+  }
+
+  #carDesc {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    font-family: 'Figtree', system-ui, sans-serif;
+    font-weight: 500;
+    font-size: max(12px, calc(15 * var(--u)));
+    line-height: 1.3;
+    color: rgba(243, 238, 230, 0.88);
+    text-align: center;
+  }
+
+  #carControls {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: calc(110 * var(--u));
+    pointer-events: auto;
+  }
+
+  .car-arrow {
+    width: max(32px, calc(40 * var(--u)));
+    height: max(32px, calc(40 * var(--u)));
+    border-radius: 50%;
+    border: 1.2px solid rgba(243, 238, 230, 0.75);
+    background: transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: var(--cream);
+    transition: transform 0.2s ease, border-color 0.2s ease;
+  }
+
+  .car-arrow:hover {
+    border-color: #ffffff;
+    transform: scale(1.06);
+  }
+
+  .car-arrow:active {
+    transform: scale(0.95);
+  }
+
+  .car-arrow svg {
+    width: 40%;
+    height: 40%;
+  }
+
+  .pill-btn {
+    font-family: 'Figtree', system-ui, sans-serif;
+    font-weight: 600;
+    font-size: max(12px, calc(14 * var(--u)));
+    padding: calc(13 * var(--u)) calc(26 * var(--u));
+    min-height: 32px;
+    border-radius: 999px;
+    border: none;
+    cursor: pointer;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+  }
+
+  .pill-btn:hover {
+    transform: translateY(-1px);
+  }
+
+  .pill-btn:active {
+    transform: scale(0.97);
+  }
+
+  #carAddBtn {
+    background: var(--cream);
+    color: var(--pill-text);
+  }
+
+  /* 13. #storyUI */
+  #storyUI {
+    z-index: 13;
+    visibility: hidden;
+  }
+
+  #storyText {
+    position: absolute;
+    left: 55.5%;
+    top: 24%;
+    width: min(40vw, calc(520 * var(--u)));
+    color: var(--ink);
+  }
+
+  #storyTitle {
+    font-size: max(22px, calc(40 * var(--u)));
+    line-height: 1.12;
+    color: var(--ink);
+  }
+
+  #storySub {
+    font-size: max(18px, calc(31 * var(--u)));
+    line-height: 1.15;
+    margin-top: calc(10 * var(--u));
+    color: var(--ink);
+  }
+
+  #storyPara {
+    font-family: 'Figtree', system-ui, sans-serif;
+    font-weight: 500;
+    font-size: max(13px, calc(16 * var(--u)));
+    line-height: 1.6;
+    color: var(--body-brown);
+    max-width: calc(440 * var(--u));
+    margin-top: calc(22 * var(--u));
+  }
+
+  #storyRule {
+    height: 1px;
+    background: rgba(81, 55, 43, 0.18);
+    margin: calc(30 * var(--u)) 0 calc(26 * var(--u));
+  }
+
+  #storyStats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: calc(12 * var(--u));
+  }
+
+  .stat-num {
+    font-size: max(28px, calc(48 * var(--u)));
+    line-height: 1;
+    color: var(--ink);
+  }
+
+  .stat-lbl {
+    font-family: 'Figtree', system-ui, sans-serif;
+    font-weight: 500;
+    font-size: max(12px, calc(15 * var(--u)));
+    color: var(--body-brown);
+    margin-top: calc(4 * var(--u));
+  }
+
+  #storyShopBtn {
+    background: var(--ink);
+    color: var(--cream);
+    margin-top: calc(34 * var(--u));
+    pointer-events: auto;
+  }
+
+  /* 14. #nav */
+  #nav {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: calc(110 * var(--u));
+    z-index: 14;
+    pointer-events: auto;
+  }
+
+  #navLang {
+    position: absolute;
+    top: calc(34 * var(--u));
+    left: calc(42 * var(--u));
+    font-family: 'Figtree', system-ui, sans-serif;
+    font-weight: 500;
+    font-size: max(11px, calc(12 * var(--u)));
+    letter-spacing: 0.14em;
+    color: var(--ink);
+    cursor: pointer;
+  }
+
+  #navCenter {
+    position: absolute;
+    top: calc(16 * var(--u));
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+  }
+
+  #navPalm {
+    width: max(24px, calc(34 * var(--u)));
+    height: auto;
+    margin-bottom: calc(4 * var(--u));
+    stroke: var(--ink);
+    fill: none;
+    stroke-width: 1.3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  #navBrand {
+    font-size: max(17px, calc(26 * var(--u)));
+    line-height: 1;
+    color: var(--ink);
+  }
+
+  #navMenu {
+    position: absolute;
+    top: calc(34 * var(--u));
+    right: calc(42 * var(--u));
+    display: flex;
+    align-items: center;
+    gap: calc(12 * var(--u));
+    font-family: 'Figtree', system-ui, sans-serif;
+    font-weight: 500;
+    font-size: max(11px, calc(12 * var(--u)));
+    letter-spacing: 0.14em;
+    color: var(--ink);
+    cursor: pointer;
+  }
+
+  #navMenu i {
+    display: block;
+    width: max(16px, calc(20 * var(--u)));
+    height: max(6px, calc(7 * var(--u)));
+    border-top: 1.4px solid var(--ink);
+    border-bottom: 1.4px solid var(--ink);
+  }
+
+  /* 15. #hint */
+  #hint {
+    position: absolute;
+    bottom: calc(26 * var(--u));
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: 'Figtree', system-ui, sans-serif;
+    font-weight: 500;
+    font-size: max(10px, calc(11 * var(--u)));
+    letter-spacing: 0.24em;
+    color: var(--ink);
+    opacity: 0.6;
+    z-index: 15;
+    white-space: nowrap;
+  }
+
+  /* Mobile Portrait overrides (< 820px and portrait) */
+  @media (max-width: 819px) and (orientation: portrait) {
+    #storyVid {
+      height: 54%;
+      bottom: auto;
+    }
+
+    #storyText {
+      left: 7vw;
+      right: 7vw;
+      width: auto;
+      top: 56%;
+    }
+
+    #storyPara {
+      max-width: none;
+    }
+
+    #carControls {
+      gap: 22vw;
+    }
+
+    #carDesc {
+      white-space: normal;
+      width: 84vw;
+    }
+
+    .orbit-callout {
+      font-size: calc(15 * var(--uM));
+    }
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <!-- 1. Background -->
+  <div id="bg" class="layer"></div>
+
+  <!-- 2. Hero poster -->
+  <img id="heroImg" class="layer" alt="KALAPA Coconut" crossorigin="anonymous" />
+
+  <!-- 3. Hero video scrub canvas -->
+  <canvas id="heroCv" class="layer"></canvas>
+  <div id="mobileHeroFadeTop"></div>
+  <div id="mobileHeroFadeBottom"></div>
+
+  <!-- 4. Story video -->
+  <div id="story" class="layer">
+    <video id="storyVid" muted loop playsinline crossorigin="anonymous"></video>
+  </div>
+
+  <!-- 5. Under-jar dissolve canvas -->
+  <canvas id="dissA" class="layer"></canvas>
+
+  <!-- 6. Glow pool -->
+  <div id="glow"></div>
+
+  <!-- 7. Orbit back ring -->
+  <div id="orbitBack" class="layer">
+    <svg id="orbitRingSvg">
+      <circle id="orbitRingCircle" fill="none" stroke="#51372B" stroke-opacity="0.38" stroke-width="1.3" stroke-dasharray="1.2 6.5" stroke-linecap="round" />
+    </svg>
+  </div>
+
+  <!-- 8. Three.js WebGL canvas -->
+  <canvas id="gl" class="layer"></canvas>
+
+  <!-- 9. Orbit foreground text -->
+  <div id="orbit" class="layer">
+    <div id="orbitTitle" class="serif-title">COCONUT KAYA</div>
+    <div id="orbitSub" class="script-line">stirred for four slow hours</div>
+    <div id="callout0" class="orbit-callout script-line">Pandan-scented<b></b></div>
+    <div id="callout1" class="orbit-callout script-line"><b></b>No preservatives</div>
+    <div id="callout2" class="orbit-callout script-line">Fresh coconut milk<b></b></div>
+    <div id="callout3" class="orbit-callout script-line"><b></b>Free-range eggs</div>
+    <div id="callout4" class="orbit-callout script-line"><b></b>Four ingredients</div>
+  </div>
+
+  <!-- 10. Coconut chunks -->
+  <div id="chunks" class="layer">
+    <div id="chunk0" class="coconut-chunk"></div>
+    <div id="chunk1" class="coconut-chunk"></div>
+    <div id="chunk2" class="coconut-chunk"></div>
+    <div id="chunk3" class="coconut-chunk"></div>
+    <div id="chunk4" class="coconut-chunk"></div>
+  </div>
+
+  <!-- 11. Over-jar exit dissolve canvas -->
+  <canvas id="dissB" class="layer"></canvas>
+
+  <!-- 12. Carousel UI -->
+  <div id="car" class="layer">
+    <div id="carTitle" class="serif-title">MADE BY THE SPOON</div>
+    <div id="carSub" class="script-line">one clay pot at a time</div>
+    <div id="carName" class="script-line">Classic</div>
+    <div id="carDesc">Fresh coconut milk and eggs, stirred until silky.</div>
+    <div id="carControls">
+      <button id="carPrev" class="car-arrow" aria-label="Previous flavour">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M10 3 5 8l5 5" />
+        </svg>
+      </button>
+      <button id="carAddBtn" class="pill-btn">Add to basket</button>
+      <button id="carNext" class="car-arrow" aria-label="Next flavour">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m6 3 5 5-5 5" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- 13. Story UI -->
+  <div id="storyUI" class="layer">
+    <div id="storyText">
+      <div id="storyTitle" class="serif-title">FROM A HAWKER<br />STALL</div>
+      <div id="storySub" class="script-line">to your weekend table</div>
+      <p id="storyPara">A traditional recipe, passed down through generations. Made with simple, natural ingredients, for a rich, creamy taste that brings people together.</p>
+      <div id="storyRule"></div>
+      <div id="storyStats">
+        <div id="storyStat0">
+          <div class="stat-num serif-title">5</div>
+          <div class="stat-lbl">ingredients</div>
+        </div>
+        <div id="storyStat1">
+          <div class="stat-num serif-title">30</div>
+          <div class="stat-lbl">jars a batch</div>
+        </div>
+        <div id="storyStat2">
+          <div class="stat-num serif-title">250g</div>
+          <div class="stat-lbl">every jar</div>
+        </div>
+      </div>
+      <button id="storyShopBtn" class="pill-btn">Shop now</button>
+    </div>
+  </div>
+
+  <!-- 14. Top Nav -->
+  <nav id="nav">
+    <div id="navLang">EN / ID</div>
+    <div id="navCenter">
+      <svg id="navPalm" viewBox="0 0 40 30">
+        <path d="M6 27 C14 21 22 13 33 4" />
+        <path d="M13 21 C10 16 7 13 4 12" />
+        <path d="M13 21 C18 22 22 24 25 27" />
+        <path d="M19 16 C16 11 13 8 9 7" />
+        <path d="M19 16 C24 17 28 19 31 22" />
+        <path d="M25 11 C22 6 19 4 15 3" />
+        <path d="M25 11 C30 12 34 14 36 17" />
+        <path d="M30 7 C28 3 25 2 22 1.5" />
+        <path d="M30 7 C34 8 37 10 39 12" />
+      </svg>
+      <div id="navBrand" class="serif-title">KALAPA</div>
+    </div>
+    <div id="navMenu">
+      <span>MENU</span>
+      <i></i>
+    </div>
+  </nav>
+
+  <!-- 15. Scroll Hint -->
+  <div id="hint">SCROLL</div>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+// ============================================================================
+// 1. ASSETS & DATA
+// ============================================================================
+const HF = 'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/';
+const proxyUrl = (file, w) =>
+  `https://images.higgs.ai/?default=1&output=webp&url=${encodeURIComponent(HF + file)}&w=${w}&q=85`;
+
+const ASSETS = {
+  heroPoster: proxyUrl('hf_20261203_110247_1c233d48-f978-443f-b68a-6f1085fb7098.png', 1920),
+  clipA60: HF + 'hf_20261203_120117_9e31ff2f-d21c-4974-966e-41a3a6fb618a.mp4',
+  clipB60: HF + 'hf_20261203_120121_343934eb-b6e7-448d-a3a3-c5ed272a4ce8.mp4',
+  clipA25: HF + 'hf_20261203_110520_af03bfb7-b779-46ab-bf3a-d5153167e9cb.mp4',
+  clipB25: HF + 'hf_20261203_110524_30f8b3f6-b9ee-47e6-8146-a3eef7d87e11.mp4',
+  storyVid: HF + 'hf_20261203_110526_347468cc-5a8d-4f36-b0c7-4fb8c9aaed48.mp4',
+  storyPoster: proxyUrl('hf_20261203_110405_4bf4c657-74df-4f8c-86a6-9b1183e7d58a.png', 1920),
+  chunksSheet: proxyUrl('hf_20261203_110558_92470c32-4ba7-4f45-a855-64eddfb0a0b8.png', 2048),
+  stills: {
+    classic: proxyUrl('hf_20261203_110237_514d350d-72c2-4c09-b697-63160b8fc6ba.png', 2048),
+    pandan: proxyUrl('hf_20261203_110336_e75370a1-6d99-42d2-8c84-5f16706e4fc6.png', 2048),
+    gula: proxyUrl('hf_20261203_110339_75748393-5e42-4030-bb7a-e4c741d7bae7.png', 2048),
+    coffee: proxyUrl('hf_20261203_110344_3717fca4-7883-4254-a765-f263ae5e1b46.png', 2048),
+    salted: proxyUrl('hf_20261203_110347_e6edf1a7-d811-41e0-9d85-e25bee17ad39.png', 2048),
+    ube: proxyUrl('hf_20261203_110350_c7bdb905-afa4-479f-bd4a-bdfa3784607a.png', 2048),
+  },
+  glb: (key) => `https://cdn.jsdelivr.net/gh/MahumSamar/kalapa-jars@v1/jar-${key}.glb`
+};
+
+const FLAVOURS = [
+  {
+    key: 'classic',
+    name: 'Classic',
+    desc: 'Fresh coconut milk and eggs, stirred until silky.',
+    glow: '#E0A85C',
+    ink: '#EBBE7C'
+  },
+  {
+    key: 'pandan',
+    name: 'Pandan',
+    desc: 'Fresh pandan leaves, stirred in for a soft green perfume.',
+    glow: '#86BC52',
+    ink: '#AED482'
+  },
+  {
+    key: 'gula',
+    name: 'Gula Melaka',
+    desc: 'Dark palm sugar, cooked low until deep and glossy.',
+    glow: '#B0612C',
+    ink: '#D9965E'
+  },
+  {
+    key: 'coffee',
+    name: 'Coffee',
+    desc: 'Slow-roasted kopi beans folded into silky kaya.',
+    glow: '#8A5534',
+    ink: '#CFA07A'
+  },
+  {
+    key: 'salted',
+    name: 'Salted',
+    desc: 'A pinch of sea salt over fresh coconut cream.',
+    glow: '#EDE3CC',
+    ink: '#F4EDDF'
+  },
+  {
+    key: 'ube',
+    name: 'Ube',
+    desc: 'Purple yam, cooked low until smooth and velvety.',
+    glow: '#8C4FD4',
+    ink: '#BE92F2'
+  }
+];
+
+const CHUNK_CROPS = [
+  { box: [117, 395, 533, 556], pos: [-0.62, -0.6], rot: 14 },
+  { box: [775, 322, 513, 650], pos: [0.6, -0.62], rot: -22 },
+  { box: [1425, 439, 521, 518], pos: [0.98, 0.1], rot: 8 },
+  { box: [345, 1126, 556, 585], pos: [0.66, 0.66], rot: -12 },
+  { box: [1124, 1141, 565, 585], pos: [-0.7, 0.62], rot: 18 }
+];
+
+const CALLOUTS_DESKTOP = [
+  { pos: [-1.14, -0.5], align: 'right' },
+  { pos: [1.05, -0.78], align: 'left' },
+  { pos: [-1.12, 0.5], align: 'right' },
+  { pos: [1.13, 0.42], align: 'left' },
+  { pos: [0.5, 1.02], align: 'left' }
+];
+
+const CALLOUTS_MOBILE = [
+  { pos: [-0.48, -1.32], align: 'right' },
+  { pos: [0.52, -1.16], align: 'left' },
+  { pos: [-0.5, 1.2], align: 'right' },
+  { pos: [0.5, 1.36], align: 'left' },
+  { pos: [0, 1.56], align: 'left' }
+];
+
+// ============================================================================
+// 2. MATH, COLOR & EASING UTILITIES
+// ============================================================================
+const clamp = (v, min = 0, max = 1) => (v < min ? min : v > max ? max : v);
+const lerp = (a, b, t) => a + (b - a) * t;
+const seg = (t, a, b) => clamp((t - a) / (b - a), 0, 1);
+
+const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
+const easeOutQuart = (t) => 1 - Math.pow(1 - t, 4);
+const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+const easeOutBack = (t, s = 1.70158) => 1 + (s + 1) * Math.pow(t - 1, 3) + s * Math.pow(t - 1, 2);
+
+function hexToRgb(hex) {
+  const n = parseInt(hex.slice(1), 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+
+function mixHex(c1, c2, t) {
+  const [r1, g1, b1] = hexToRgb(c1);
+  const [r2, g2, b2] = hexToRgb(c2);
+  const r = Math.round(lerp(r1, r2, t));
+  const g = Math.round(lerp(g1, g2, t));
+  const b = Math.round(lerp(b1, b2, t));
+  return `rgb(${r}, ${g}, ${b})`;
+}
+
+// ============================================================================
+// 3. VIEWPORT & LAYOUT METRICS
+// ============================================================================
+let VW = window.innerWidth;
+let VH = window.innerHeight;
+let DPR = Math.min(window.devicePixelRatio || 1, 2);
+let U = Math.min(VW / 1440, VH / 900);
+let uM = Math.min(VW / 390, VH / 844);
+let isMobile = VW < 820 && VH > VW;
+
+const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+let reducedMotion = reducedMotionQuery.matches;
+reducedMotionQuery.addEventListener('change', (e) => {
+  reducedMotion = e.matches;
+});
+
+function getHeroFrameRect() {
+  if (!isMobile) {
+    const s = Math.max(VW / 1920, VH / 1080);
+    const w = 1920 * s;
+    const h = 1080 * s;
+    return { x: (VW - w) * 0.5, y: (VH - h) * 0.5, w, h };
+  } else {
+    const s = Math.min(1.9 * VW, 1.15 * VH) / 1920;
+    const w = 1920 * s;
+    const h = 1080 * s;
+    return { x: (VW - w) * 0.5, y: 0.46 * VH - h * 0.5, w, h };
+  }
+}
+
+let classicJarAspect = 0.735;
+
+function getHeroJarPose() {
+  const fr = getHeroFrameRect();
+  const bodyWidth = 0.209 * fr.w;
+  const h = bodyWidth / classicJarAspect;
+  const x = fr.x + 0.4995 * fr.w;
+  const bottom = fr.y + 0.800 * fr.h;
+  const y = bottom - h * 0.5;
+  return { x, y, h, rz: 0 };
+}
+
+function getOrbitJarPose() {
+  if (!isMobile) {
+    return { x: VW * 0.5, y: 0.455 * VH, h: 420 * U, rz: -15 };
+  } else {
+    return { x: VW * 0.5, y: 0.4 * VH, h: 210 * uM, rz: -15 };
+  }
+}
+
+function getCarouselJarPose() {
+  if (!isMobile) {
+    return { x: VW * 0.5, y: 0.45 * VH, h: 340 * U, rz: 0 };
+  } else {
+    return { x: VW * 0.5, y: 0.43 * VH, h: 230 * uM, rz: 0 };
+  }
+}
+
+function lerpPose(a, b, t) {
+  return {
+    x: lerp(a.x, b.x, t),
+    y: lerp(a.y, b.y, t),
+    h: lerp(a.h, b.h, t),
+    rz: lerp(a.rz, b.rz, t)
+  };
+}
+
+// ============================================================================
+// 4. DOM REFERENCES
+// ============================================================================
+const dom = {
+  bg: document.getElementById('bg'),
+  heroImg: document.getElementById('heroImg'),
+  heroCv: document.getElementById('heroCv'),
+  mobileFadeTop: document.getElementById('mobileHeroFadeTop'),
+  mobileFadeBottom: document.getElementById('mobileHeroFadeBottom'),
+  story: document.getElementById('story'),
+  storyVid: document.getElementById('storyVid'),
+  dissA: document.getElementById('dissA'),
+  glow: document.getElementById('glow'),
+  orbitBack: document.getElementById('orbitBack'),
+  orbitRingSvg: document.getElementById('orbitRingSvg'),
+  orbitRingCircle: document.getElementById('orbitRingCircle'),
+  gl: document.getElementById('gl'),
+  orbit: document.getElementById('orbit'),
+  orbitTitle: document.getElementById('orbitTitle'),
+  orbitSub: document.getElementById('orbitSub'),
+  callouts: [0, 1, 2, 3, 4].map((i) => document.getElementById(`callout${i}`)),
+  chunks: document.getElementById('chunks'),
+  chunkEls: [0, 1, 2, 3, 4].map((i) => document.getElementById(`chunk${i}`)),
+  dissB: document.getElementById('dissB'),
+  car: document.getElementById('car'),
+  carTitle: document.getElementById('carTitle'),
+  carSub: document.getElementById('carSub'),
+  carName: document.getElementById('carName'),
+  carDesc: document.getElementById('carDesc'),
+  carControls: document.getElementById('carControls'),
+  carPrev: document.getElementById('carPrev'),
+  carNext: document.getElementById('carNext'),
+  carAddBtn: document.getElementById('carAddBtn'),
+  storyUI: document.getElementById('storyUI'),
+  storyTitle: document.getElementById('storyTitle'),
+  storySub: document.getElementById('storySub'),
+  storyPara: document.getElementById('storyPara'),
+  storyRule: document.getElementById('storyRule'),
+  storyStats: [0, 1, 2].map((i) => document.getElementById(`storyStat${i}`)),
+  storyShopBtn: document.getElementById('storyShopBtn'),
+  nav: document.getElementById('nav'),
+  hint: document.getElementById('hint')
+};
+
+dom.heroImg.src = ASSETS.heroPoster;
+
+// Configure chunks background sheet
+dom.chunkEls.forEach((el) => {
+  el.style.backgroundImage = `url("${ASSETS.chunksSheet}")`;
+});
+
+// ============================================================================
+// 5. PIXEL DISSOLVE ENGINE
+// ============================================================================
+class PixelDissolve {
+  constructor(canvas) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d');
+    this.lastP = -1;
+    this.lastColor = '';
+    this.lastCx = -1;
+    this.lastCy = -1;
+    this.lastW = 0;
+    this.lastH = 0;
+    this.cells = [];
+    this.cs = 12;
+  }
+
+  rebuildGrid() {
+    this.canvas.width = VW;
+    this.canvas.height = VH;
+    this.cs = Math.max(9, Math.round(0.012 * VW));
+    const cols = Math.ceil(VW / this.cs);
+    const rows = Math.ceil(VH / this.cs);
+    this.cells = [];
+    let seed = 7;
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        seed = (seed * 16807) % 2147483647;
+        const rnd = (seed - 1) / 2147483646;
+        this.cells.push({
+          x: c * this.cs,
+          y: r * this.cs,
+          cx: (c + 0.5) * this.cs,
+          cy: (r + 0.5) * this.cs,
+          rnd
+        });
+      }
+    }
+    this.lastW = VW;
+    this.lastH = VH;
+    this.lastP = -1;
+  }
+
+  render(p, color, centerX, centerY) {
+    if (reducedMotion) {
+      p = p >= 0.5 ? 1 : 0;
+    }
+
+    if (p <= 0.0001) {
+      if (this.canvas.style.visibility !== 'hidden') {
+        this.canvas.style.visibility = 'hidden';
+      }
+      this.lastP = 0;
+      return;
+    }
+
+    if (this.canvas.style.visibility !== 'visible') {
+      this.canvas.style.visibility = 'visible';
+    }
+
+    if (this.lastW !== VW || this.lastH !== VH) {
+      this.rebuildGrid();
+    }
+
+    const qP = Math.round(p * 240) / 240;
+    const qCx = Math.round(centerX);
+    const qCy = Math.round(centerY);
+
+    if (
+      qP === this.lastP &&
+      color === this.lastColor &&
+      qCx === this.lastCx &&
+      qCy === this.lastCy
+    ) {
+      return;
+    }
+
+    this.lastP = qP;
+    this.lastColor = color;
+    this.lastCx = qCx;
+    this.lastCy = qCy;
+
+    const ctx = this.ctx;
+    ctx.clearRect(0, 0, VW, VH);
+
+    if (qP >= 0.999) {
+      ctx.fillStyle = color;
+      ctx.fillRect(0, 0, VW, VH);
+      return;
+    }
+
+    const d1 = Math.hypot(centerX, centerY);
+    const d2 = Math.hypot(VW - centerX, centerY);
+    const d3 = Math.hypot(centerX, VH - centerY);
+    const d4 = Math.hypot(VW - centerX, VH - centerY);
+    const maxDist = Math.max(d1, d2, d3, d4, 1);
+
+    ctx.fillStyle = color;
+    const size = this.cs + 1;
+    const cells = this.cells;
+    for (let i = 0; i < cells.length; i++) {
+      const cell = cells[i];
+      const distNorm = Math.hypot(cell.cx - centerX, cell.cy - centerY) / maxDist;
+      const thresh = 0.6 * distNorm + 0.4 * cell.rnd;
+      if (thresh < qP) {
+        ctx.fillRect(cell.x, cell.y, size, size);
+      }
+    }
+  }
+}
+
+const dissolveA = new PixelDissolve(dom.dissA);
+const dissolveB = new PixelDissolve(dom.dissB);
+
+// ============================================================================
+// 6. HERO VIDEO PIPELINE (Web Worker + MP4 Demuxer + WebCodecs + 25fps Fallback)
+// ============================================================================
+const SPLIT = 0.66;
+const TOTAL_VIRTUAL_FRAMES = 620; // 310 for A + 310 for B
+
+class HeroVideoPipeline {
+  constructor(canvas) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d', { alpha: false });
+    this.jpegBlobs = new Map(); // globalFrameIdx -> Blob
+    this.bitmaps = new Map();   // globalFrameIdx -> ImageBitmap
+    this.decodingSet = new Set();
+    this.maxConcurrentDecodes = 10;
+    this.maxBitmaps = 42;
+    this.lastDrawnIdx = -1;
+    this.lastDrawW = 0;
+    this.lastDrawH = 0;
+    this.hasFirstFrame = false;
+    this.usingFallback = false;
+
+    this.initWorker();
+  }
+
+  initWorker() {
+    if (typeof VideoDecoder === 'undefined' || typeof OffscreenCanvas === 'undefined') {
+      this.startFallback();
+      return;
+    }
+
+    const encoderWorkerCode = `
+      const canvas = new OffscreenCanvas(1440, 810);
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      self.onmessage = async (e) => {
+        const { frameIdx, bitmap } = e.data;
+        try {
+          ctx.drawImage(bitmap, 0, 0, 1440, 810);
+          bitmap.close();
+          const blob = await canvas.convertToBlob({ type: 'image/jpeg', quality: 0.85 });
+          self.postMessage({ frameIdx, blob });
+        } catch (err) {
+          self.postMessage({ frameIdx, error: true });
+        }
+      };
+    `;
+
+    const mainWorkerCode = `
+      let encWorkers = [];
+      let encRR = 0;
+
+      function initEncoders(blobUrl) {
+        for (let i = 0; i < 3; i++) {
+          const w = new Worker(blobUrl);
+          w.onmessage = (e) => {
+            if (e.data.blob) {
+              self.postMessage({ type: 'frame', frameIdx: e.data.frameIdx, blob: e.data.blob });
+            }
+          };
+          encWorkers.push(w);
+        }
+      }
+
+      // Minimal ISO-BMFF MP4 parser
+      function parseBoxes(view, start, end) {
+        const boxes = [];
+        let offset = start;
+        while (offset + 8 <= end) {
+          let size = view.getUint32(offset);
+          const type = String.fromCharCode(
+            view.getUint8(offset + 4),
+            view.getUint8(offset + 5),
+            view.getUint8(offset + 6),
+            view.getUint8(offset + 7)
+          );
+          let headerSize = 8;
+          if (size === 1) {
+            if (offset + 16 > end) break;
+            size = Number(view.getBigUint64(offset + 8));
+            headerSize = 16;
+          } else if (size === 0) {
+            size = end - offset;
+          }
+          if (size < headerSize || offset + size > end) break;
+          boxes.push({ type, start: offset + headerSize, end: offset + size, size });
+          offset += size;
+        }
+        return boxes;
+      }
+
+      function findBox(view, start, end, path) {
+        let curStart = start;
+        let curEnd = end;
+        for (const p of path) {
+          const boxes = parseBoxes(view, curStart, curEnd);
+          const found = boxes.find((b) => b.type === p);
+          if (!found) return null;
+          curStart = found.start;
+          curEnd = found.end;
+        }
+        return { start: curStart, end: curEnd };
+      }
+
+      function parseMoov(buffer) {
+        const view = new DataView(buffer);
+        const moov = findBox(view, 0, buffer.byteLength, ['moov']);
+        if (!moov) return null;
+
+        const traks = parseBoxes(view, moov.start, moov.end).filter((b) => b.type === 'trak');
+        for (const trak of traks) {
+          const hdlr = findBox(view, trak.start, trak.end, ['mdia', 'hdlr']);
+          if (!hdlr) continue;
+          const handlerType = String.fromCharCode(
+            view.getUint8(hdlr.start + 8),
+            view.getUint8(hdlr.start + 9),
+            view.getUint8(hdlr.start + 10),
+            view.getUint8(hdlr.start + 11)
+          );
+          if (handlerType !== 'vide') continue;
+
+          const mdhd = findBox(view, trak.start, trak.end, ['mdia', 'mdhd']);
+          const mdhdVer = view.getUint8(mdhd.start);
+          const timescale = mdhdVer === 1
+            ? view.getUint32(mdhd.start + 20)
+            : view.getUint32(mdhd.start + 12);
+
+          const stbl = findBox(view, trak.start, trak.end, ['mdia', 'minf', 'stbl']);
+          if (!stbl) continue;
+
+          // stsd -> avc1 / hvc1
+          const stsd = findBox(view, stbl.start, stbl.end, ['stsd']);
+          let codec = 'avc1.640028';
+          let description = null;
+          if (stsd) {
+            const entryStart = stsd.start + 8;
+            const entryType = String.fromCharCode(
+              view.getUint8(entryStart + 4),
+              view.getUint8(entryStart + 5),
+              view.getUint8(entryStart + 6),
+              view.getUint8(entryStart + 7)
+            );
+            const subBoxes = parseBoxes(view, entryStart + 86, stsd.end);
+            if (entryType === 'avc1' || entryType === 'avc3') {
+              const avcC = subBoxes.find((b) => b.type === 'avcC');
+              if (avcC) {
+                const profile = view.getUint8(avcC.start + 1).toString(16).padStart(2, '0');
+                const compat = view.getUint8(avcC.start + 2).toString(16).padStart(2, '0');
+                const level = view.getUint8(avcC.start + 3).toString(16).padStart(2, '0');
+                codec = \`avc1.\${profile}\${compat}\${level}\`;
+                description = buffer.slice(avcC.start, avcC.end);
+              }
+            } else if (entryType === 'hvc1' || entryType === 'hev1') {
+              const hvcC = subBoxes.find((b) => b.type === 'hvcC');
+              if (hvcC) {
+                codec = 'hvc1.1.6.L120.90';
+                description = buffer.slice(hvcC.start, hvcC.end);
+              }
+            }
+          }
+
+          // stsz
+          const stsz = findBox(view, stbl.start, stbl.end, ['stsz']);
+          const defaultSize = view.getUint32(stsz.start + 4);
+          const sampleCount = view.getUint32(stsz.start + 8);
+          const sizes = new Uint32Array(sampleCount);
+          if (defaultSize !== 0) {
+            sizes.fill(defaultSize);
+          } else {
+            for (let i = 0; i < sampleCount; i++) {
+              sizes[i] = view.getUint32(stsz.start + 12 + i * 4);
+            }
+          }
+
+          // stsc
+          const stsc = findBox(view, stbl.start, stbl.end, ['stsc']);
+          const stscCount = view.getUint32(stsc.start + 4);
+          const stscEntries = [];
+          for (let i = 0; i < stscCount; i++) {
+            const base = stsc.start + 8 + i * 12;
+            stscEntries.push({
+              firstChunk: view.getUint32(base),
+              samplesPerChunk: view.getUint32(base + 4)
+            });
+          }
+
+          // stco or co64
+          const stco = findBox(view, stbl.start, stbl.end, ['stco']);
+          const co64 = findBox(view, stbl.start, stbl.end, ['co64']);
+          const chunkOffsets = [];
+          if (stco) {
+            const cnt = view.getUint32(stco.start + 4);
+            for (let i = 0; i < cnt; i++) {
+              chunkOffsets.push(view.getUint32(stco.start + 8 + i * 4));
+            }
+          } else if (co64) {
+            const cnt = view.getUint32(co64.start + 4);
+            for (let i = 0; i < cnt; i++) {
+              chunkOffsets.push(Number(view.getBigUint64(co64.start + 8 + i * 8)));
+            }
+          }
+
+          // stts
+          const stts = findBox(view, stbl.start, stbl.end, ['stts']);
+          const sttsCount = view.getUint32(stts.start + 4);
+          const durations = [];
+          for (let i = 0; i < sttsCount; i++) {
+            const cnt = view.getUint32(stts.start + 8 + i * 8);
+            const dur = view.getUint32(stts.start + 12 + i * 8);
+            for (let j = 0; j < cnt; j++) durations.push(dur);
+          }
+
+          // ctts (composition time offset)
+          const ctts = findBox(view, stbl.start, stbl.end, ['ctts']);
+          const cttsOffsets = new Int32Array(sampleCount);
+          if (ctts) {
+            const ver = view.getUint8(ctts.start);
+            const cnt = view.getUint32(ctts.start + 4);
+            let idx = 0;
+            for (let i = 0; i < cnt; i++) {
+              const sCnt = view.getUint32(ctts.start + 8 + i * 8);
+              const off = ver === 1
+                ? view.getInt32(ctts.start + 12 + i * 8)
+                : view.getUint32(ctts.start + 12 + i * 8);
+              for (let j = 0; j < sCnt && idx < sampleCount; j++) {
+                cttsOffsets[idx++] = off;
+              }
+            }
+          }
+
+          // stss (sync samples / keyframes)
+          const stss = findBox(view, stbl.start, stbl.end, ['stss']);
+          const keyframes = new Set();
+          if (stss) {
+            const cnt = view.getUint32(stss.start + 4);
+            for (let i = 0; i < cnt; i++) {
+              keyframes.add(view.getUint32(stss.start + 8 + i * 4) - 1);
+            }
+          } else {
+            for (let i = 0; i < sampleCount; i++) keyframes.add(i);
+          }
+
+          // Build sample table
+          const samples = [];
+          let sampleIdx = 0;
+          let dts = 0;
+          for (let c = 0; c < chunkOffsets.length && sampleIdx < sampleCount; c++) {
+            const chunkNum = c + 1;
+            let spc = stscEntries[0].samplesPerChunk;
+            for (let e = 0; e < stscEntries.length; e++) {
+              if (chunkNum >= stscEntries[e].firstChunk) {
+                spc = stscEntries[e].samplesPerChunk;
+              } else {
+                break;
+              }
+            }
+            let offsetInChunk = chunkOffsets[c];
+            for (let s = 0; s < spc && sampleIdx < sampleCount; s++) {
+              const sz = sizes[sampleIdx];
+              const dur = durations[sampleIdx] || 1000;
+              const pts = dts + cttsOffsets[sampleIdx];
+              samples.push({
+                decodeIndex: sampleIdx,
+                offset: offsetInChunk,
+                size: sz,
+                dts,
+                pts,
+                duration: dur,
+                isKey: keyframes.has(sampleIdx)
+              });
+              offsetInChunk += sz;
+              dts += dur;
+              sampleIdx++;
+            }
+          }
+
+          // Map PTS order to presentation frame index
+          const sortedByPts = [...samples].sort((a, b) => a.pts - b.pts);
+          sortedByPts.forEach((s, presentationIdx) => {
+            s.presentationIdx = presentationIdx;
+          });
+
+          return { codec, description, timescale, samples };
+        }
+        return null;
+      }
+
+      async function streamAndDecodeClip(url, frameOffset) {
+        const headRes = await fetch(url, { method: 'HEAD' });
+        const contentLength = Number(headRes.headers.get('content-length'));
+        if (!contentLength) throw new Error('No content-length');
+
+        const tailSize = Math.min(262144, contentLength);
+        const tailStart = contentLength - tailSize;
+        const tailRes = await fetch(url, {
+          headers: { Range: \`bytes=\${tailStart}-\${contentLength - 1}\` }
+        });
+        const tailBuf = await tailRes.arrayBuffer();
+        let track = parseMoov(tailBuf);
+
+        // If moov wasn't entirely in the last 256 KB, check the head of the file
+        if (!track) {
+          const headProbe = await fetch(url, {
+            headers: { Range: \`bytes=0-\${Math.min(524288, contentLength - 1)}\` }
+          });
+          const headBuf = await headProbe.arrayBuffer();
+          track = parseMoov(headBuf);
+        }
+        if (!track || !track.samples.length) throw new Error('Failed to parse MP4 track');
+
+        const ptsToFrame = new Map();
+        for (const s of track.samples) {
+          const tsUs = Math.round((s.pts / track.timescale) * 1e6);
+          ptsToFrame.set(tsUs, frameOffset + s.presentationIdx);
+        }
+
+        let inFlight = 0;
+        const decoder = new VideoDecoder({
+          output: async (frame) => {
+            inFlight--;
+            const ts = frame.timestamp;
+            let globalIdx = ptsToFrame.get(ts);
+            if (globalIdx === undefined) {
+              // Nearest PTS match
+              let bestDiff = Infinity;
+              for (const [k, v] of ptsToFrame.entries()) {
+                const diff = Math.abs(k - ts);
+                if (diff < bestDiff) {
+                  bestDiff = diff;
+                  globalIdx = v;
+                }
+              }
+            }
+            try {
+              const bmp = await createImageBitmap(frame, {
+                resizeWidth: 1440,
+                resizeHeight: 810,
+                resizeQuality: 'high'
+              });
+              frame.close();
+              const w = encWorkers[encRR % encWorkers.length];
+              encRR++;
+              w.postMessage({ frameIdx: globalIdx, bitmap: bmp }, [bmp]);
+            } catch (err) {
+              frame.close();
+            }
+          },
+          error: (e) => {
+            self.postMessage({ type: 'error', message: String(e) });
+          }
+        });
+
+        const cfg = { codec: track.codec };
+        if (track.description) cfg.description = track.description;
+        const support = await VideoDecoder.isConfigSupported(cfg);
+        if (!support.supported) throw new Error('Codec unsupported: ' + track.codec);
+        decoder.configure(cfg);
+
+        const firstOffset = track.samples[0].offset;
+        const lastSample = track.samples[track.samples.length - 1];
+        const endOffset = lastSample.offset + lastSample.size - 1;
+
+        const bodyRes = await fetch(url, {
+          headers: { Range: \`bytes=\${firstOffset}-\${endOffset}\` }
+        });
+        const reader = bodyRes.body.getReader();
+
+        let chunks = [];
+        let bufferedBytes = 0;
+        let streamCursor = firstOffset;
+        let nextSampleIdx = 0;
+
+        function consumeBytes(n) {
+          let rem = n;
+          while (rem > 0 && chunks.length > 0) {
+            if (chunks[0].byteLength <= rem) {
+              rem -= chunks[0].byteLength;
+              bufferedBytes -= chunks[0].byteLength;
+              chunks.shift();
+            } else {
+              chunks[0] = chunks[0].subarray(rem);
+              bufferedBytes -= rem;
+              rem = 0;
+            }
+          }
+          streamCursor += n;
+        }
+
+        function readBytes(n) {
+          const out = new Uint8Array(n);
+          let written = 0;
+          while (written < n && chunks.length > 0) {
+            const c = chunks[0];
+            const take = Math.min(n - written, c.byteLength);
+            out.set(c.subarray(0, take), written);
+            written += take;
+            if (take === c.byteLength) {
+              chunks.shift();
+            } else {
+              chunks[0] = c.subarray(take);
+            }
+            bufferedBytes -= take;
+          }
+          streamCursor += n;
+          return out;
+        }
+
+        while (nextSampleIdx < track.samples.length) {
+          const { done, value } = await reader.read();
+          if (value) {
+            chunks.push(value);
+            bufferedBytes += value.byteLength;
+          }
+
+          while (nextSampleIdx < track.samples.length) {
+            const sample = track.samples[nextSampleIdx];
+            if (streamCursor < sample.offset) {
+              const gap = sample.offset - streamCursor;
+              if (bufferedBytes < gap) break;
+              consumeBytes(gap);
+            }
+            if (bufferedBytes < sample.size) break;
+
+            while (inFlight >= 12) {
+              await new Promise((r) => setTimeout(r, 4));
+            }
+
+            const data = readBytes(sample.size);
+            const chunk = new EncodedVideoChunk({
+              type: sample.isKey ? 'key' : 'delta',
+              timestamp: Math.round((sample.pts / track.timescale) * 1e6),
+              duration: Math.round((sample.duration / track.timescale) * 1e6),
+              data
+            });
+            inFlight++;
+            decoder.decode(chunk);
+            nextSampleIdx++;
+          }
+
+          if (done) break;
+        }
+
+        await decoder.flush();
+        decoder.close();
+      }
+
+      self.onmessage = async (e) => {
+        if (e.data.type === 'start') {
+          initEncoders(e.data.encoderUrl);
+          try {
+            await streamAndDecodeClip(e.data.clipA, 0);
+            await streamAndDecodeClip(e.data.clipB, 310);
+          } catch (err) {
+            self.postMessage({ type: 'error', message: String(err) });
+          }
+        }
+      };
+    `;
+
+    try {
+      const encBlob = new Blob([encoderWorkerCode], { type: 'application/javascript' });
+      const encUrl = URL.createObjectURL(encBlob);
+      const mainBlob = new Blob([mainWorkerCode], { type: 'application/javascript' });
+      const mainUrl = URL.createObjectURL(mainBlob);
+
+      this.worker = new Worker(mainUrl);
+      this.worker.onmessage = (e) => {
+        if (e.data.type === 'frame') {
+          this.jpegBlobs.set(e.data.frameIdx, e.data.blob);
+          if (e.data.frameIdx === 0 || (!this.hasFirstFrame && e.data.frameIdx < 10)) {
+            this.requestDecodeWindow(0, 0);
+          }
+        } else if (e.data.type === 'error') {
+          if (!this.usingFallback) {
+            this.startFallback();
+          }
+        }
+      };
+
+      this.worker.postMessage({
+        type: 'start',
+        encoderUrl: encUrl,
+        clipA: ASSETS.clipA60,
+        clipB: ASSETS.clipB60
+      });
+    } catch (err) {
+      this.startFallback();
+    }
+  }
+
+  async startFallback() {
+    if (this.usingFallback) return;
+    this.usingFallback = true;
+    const captureClip = async (url, offset, totalFrames) => {
+      const vid = document.createElement('video');
+      vid.crossOrigin = 'anonymous';
+      vid.muted = true;
+      vid.playsInline = true;
+      vid.preload = 'auto';
+      vid.src = url;
+
+      await new Promise((resolve) => {
+        vid.onloadedmetadata = resolve;
+        vid.onerror = resolve;
+      });
+      if (!vid.duration) return;
+
+      const off = document.createElement('canvas');
+      off.width = 1440;
+      off.height = 810;
+      const octx = off.getContext('2d');
+      const fps = totalFrames / vid.duration;
+
+      const grabFrame = async (idx) => {
+        if (this.jpegBlobs.has(offset + idx)) return;
+        octx.drawImage(vid, 0, 0, 1440, 810);
+        const blob = await new Promise((r) => off.toBlob(r, 'image/jpeg', 0.85));
+        if (blob) {
+          this.jpegBlobs.set(offset + idx, blob);
+          if (offset + idx === 0) this.requestDecodeWindow(0, 0);
+        }
+      };
+
+      // Play at 2x with requestVideoFrameCallback
+      if ('requestVideoFrameCallback' in vid) {
+        vid.playbackRate = 2.0;
+        await vid.play().catch(() => {});
+        await new Promise((resolve) => {
+          const onFrame = (now, meta) => {
+            const idx = clamp(Math.round(meta.mediaTime * fps), 0, totalFrames - 1);
+            grabFrame(idx);
+            if (!vid.ended && vid.currentTime < vid.duration - 0.05) {
+              vid.requestVideoFrameCallback(onFrame);
+            } else {
+              resolve();
+            }
+          };
+          vid.requestVideoFrameCallback(onFrame);
+          vid.onended = resolve;
+        });
+      }
+
+      // Fill any gaps by seeking
+      for (let i = 0; i < totalFrames; i++) {
+        if (!this.jpegBlobs.has(offset + i)) {
+          vid.currentTime = (i + 0.2) / fps;
+          await new Promise((r) => {
+            vid.onseeked = r;
+          });
+          await grabFrame(i);
+        }
+      }
+    };
+
+    await captureClip(ASSETS.clipA25, 0, 130);
+    await captureClip(ASSETS.clipB25, 310, 130);
+  }
+
+  progressToGlobalFrame(p) {
+    p = clamp(p, 0, 1);
+    if (p < SPLIT) {
+      const localP = p / SPLIT;
+      return Math.min(309, Math.floor(localP * 310));
+    } else {
+      const localP = (p - SPLIT) / (1 - SPLIT);
+      return 310 + Math.min(309, Math.floor(localP * 310));
+    }
+  }
+
+  requestDecodeWindow(curIdx, targetIdx) {
+    const dir = targetIdx >= curIdx ? 1 : -1;
+    const desired = [];
+
+    const start = Math.min(curIdx, targetIdx) - (dir > 0 ? 2 : 28);
+    const end = Math.max(curIdx, targetIdx) + (dir > 0 ? 28 : 2);
+
+    // Prioritize current and target first
+    desired.push(curIdx, targetIdx);
+    for (let step = 1; step <= 28; step++) {
+      desired.push(curIdx + step * dir);
+      if (step <= 2) desired.push(curIdx - step * dir);
+    }
+
+    for (const idx of desired) {
+      if (idx < 0 || idx >= TOTAL_VIRTUAL_FRAMES) continue;
+      if (this.bitmaps.has(idx) || this.decodingSet.has(idx)) continue;
+      if (this.decodingSet.size >= this.maxConcurrentDecodes) break;
+
+      const blob = this.jpegBlobs.get(idx);
+      if (!blob) continue;
+
+      this.decodingSet.add(idx);
+      createImageBitmap(blob)
+        .then((bmp) => {
+          this.decodingSet.delete(idx);
+          this.bitmaps.set(idx, bmp);
+          this.evictFarBitmaps(curIdx);
+        })
+        .catch(() => {
+          this.decodingSet.delete(idx);
+        });
+    }
+  }
+
+  evictFarBitmaps(centerIdx) {
+    if (this.bitmaps.size <= this.maxBitmaps) return;
+    const entries = Array.from(this.bitmaps.keys());
+    entries.sort((a, b) => Math.abs(b - centerIdx) - Math.abs(a - centerIdx));
+    while (this.bitmaps.size > this.maxBitmaps && entries.length > 0) {
+      const farKey = entries.shift();
+      const bmp = this.bitmaps.get(farKey);
+      if (bmp) bmp.close();
+      this.bitmaps.delete(farKey);
+    }
+  }
+
+  findNearestReadyBitmap(neededIdx) {
+    if (this.bitmaps.has(neededIdx)) {
+      return { idx: neededIdx, bmp: this.bitmaps.get(neededIdx) };
+    }
+    let bestIdx = -1;
+    let bestDist = Infinity;
+    for (const idx of this.bitmaps.keys()) {
+      // Keep clip A and clip B visually separated across the hard cut
+      if ((neededIdx < 310 && idx >= 310) || (neededIdx >= 310 && idx < 310)) continue;
+      const dist = Math.abs(idx - neededIdx);
+      if (dist < bestDist) {
+        bestDist = dist;
+        bestIdx = idx;
+      }
+    }
+    if (bestIdx === -1) {
+      for (const idx of this.bitmaps.keys()) {
+        const dist = Math.abs(idx - neededIdx);
+        if (dist < bestDist) {
+          bestDist = dist;
+          bestIdx = idx;
+        }
+      }
+    }
+    return bestIdx !== -1 ? { idx: bestIdx, bmp: this.bitmaps.get(bestIdx) } : null;
+  }
+
+  update(heroP, heroTarget, T) {
+    const visible = T < 0.45;
+    if (!visible) {
+      if (this.canvas.style.visibility !== 'hidden') {
+        this.canvas.style.visibility = 'hidden';
+      }
+      if (dom.heroImg.style.visibility !== 'hidden') {
+        dom.heroImg.style.visibility = 'hidden';
+      }
+      dom.mobileFadeTop.style.display = 'none';
+      dom.mobileFadeBottom.style.display = 'none';
+      return;
+    }
+
+    if (this.canvas.style.visibility !== 'visible') {
+      this.canvas.style.visibility = 'visible';
+    }
+
+    const effectiveP = T > 0 ? 1 : heroP;
+    const effectiveTarget = T > 0 ? 1 : heroTarget;
+
+    const curIdx = this.progressToGlobalFrame(effectiveP);
+    const targetIdx = this.progressToGlobalFrame(effectiveTarget);
+    this.requestDecodeWindow(curIdx, targetIdx);
+
+    const ready = this.findNearestReadyBitmap(curIdx);
+    const targetW = Math.round(VW * DPR);
+    const targetH = Math.round(VH * DPR);
+
+    if (this.canvas.width !== targetW || this.canvas.height !== targetH) {
+      this.canvas.width = targetW;
+      this.canvas.height = targetH;
+      this.lastDrawnIdx = -1;
+    }
+
+    if (ready && (ready.idx !== this.lastDrawnIdx || this.lastDrawW !== targetW || this.lastDrawH !== targetH)) {
+      this.lastDrawnIdx = ready.idx;
+      this.lastDrawW = targetW;
+      this.lastDrawH = targetH;
+
+      const ctx = this.ctx;
+      ctx.save();
+      ctx.scale(DPR, DPR);
+      ctx.fillStyle = '#DED5C4';
+      ctx.fillRect(0, 0, VW, VH);
+
+      const fr = getHeroFrameRect();
+      ctx.drawImage(ready.bmp, fr.x, fr.y, fr.w, fr.h);
+      ctx.restore();
+
+      if (!this.hasFirstFrame) {
+        this.hasFirstFrame = true;
+        dom.heroImg.style.visibility = 'hidden';
+      }
+    } else if (!this.hasFirstFrame) {
+      dom.heroImg.style.visibility = 'visible';
+    }
+
+    // Mobile frame edge fades
+    if (isMobile) {
+      const fr = getHeroFrameRect();
+      dom.mobileFadeTop.style.display = 'block';
+      dom.mobileFadeTop.style.top = `${Math.max(0, fr.y)}px`;
+      dom.mobileFadeTop.style.background = 'linear-gradient(to bottom, #DED5C4, rgba(222,213,196,0))';
+
+      dom.mobileFadeBottom.style.display = 'block';
+      dom.mobileFadeBottom.style.top = `${Math.min(VH - 90, fr.y + fr.h - 90)}px`;
+      dom.mobileFadeBottom.style.background = 'linear-gradient(to top, #DED5C4, rgba(222,213,196,0))';
+    } else {
+      dom.mobileFadeTop.style.display = 'none';
+      dom.mobileFadeBottom.style.display = 'none';
+    }
+  }
+}
+
+const heroPipeline = new HeroVideoPipeline(dom.heroCv);
+
+// ============================================================================
+// 7. THREE.JS 3D JARS & CRISP LABEL GENERATOR
+// ============================================================================
+class JarStage3D {
+  constructor(canvas) {
+    this.canvas = canvas;
+    this.renderer = new THREE.WebGLRenderer({
+      canvas,
+      alpha: true,
+      antialias: true,
+      powerPreference: 'high-performance'
+    });
+    this.renderer.setPixelRatio(DPR);
+    this.renderer.setSize(VW, VH, false);
+    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    this.renderer.toneMappingExposure = 1.05;
+    this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+    this.scene = new THREE.Scene();
+    const pmrem = new THREE.PMREMGenerator(this.renderer);
+    const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    this.scene.environment = envTex;
+    pmrem.dispose();
+
+    const dirLight = new THREE.DirectionalLight(0xffffff, 0.9);
+    dirLight.position.set(-3, 5, 6);
+    this.scene.add(dirLight);
+
+    this.camera = new THREE.PerspectiveCamera(18, VW / VH, 0.1, 100);
+    this.camera.position.set(0, 0, 10);
+    this.camera.lookAt(0, 0, 0);
+
+    this.jars = new Array(FLAVOURS.length).fill(null);
+    this.readyCount = 0;
+    this.lastRenderKey = '';
+
+    this.loader = new GLTFLoader();
+    this.loader.setMeshoptDecoder(MeshoptDecoder);
+
+    this.loadAllJarsSequentially();
+  }
+
+  onResize() {
+    this.renderer.setPixelRatio(DPR);
+    this.renderer.setSize(VW, VH, false);
+    this.camera.aspect = VW / VH;
+    this.camera.updateProjectionMatrix();
+    this.lastRenderKey = '';
+  }
+
+  nextFrame() {
+    return new Promise((r) => requestAnimationFrame(r));
+  }
+
+  async buildCrispLabelTexture(stillUrl) {
+    const img = await new Promise((resolve, reject) => {
+      const im = new Image();
+      im.crossOrigin = 'anonymous';
+      im.onload = () => resolve(im);
+      im.onerror = reject;
+      im.src = stillUrl;
+    });
+
+    const W = img.naturalWidth || 2048;
+    const H = img.naturalHeight || 2048;
+    const srcCv = document.createElement('canvas');
+    srcCv.width = W;
+    srcCv.height = H;
+    const sctx = srcCv.getContext('2d', { willReadFrequently: true });
+    sctx.drawImage(img, 0, 0, W, H);
+    const imgData = sctx.getImageData(0, 0, W, H).data;
+
+    const getPx = (x, y) => {
+      const idx = (y * W + x) * 4;
+      return [imgData[idx], imgData[idx + 1], imgData[idx + 2]];
+    };
+
+    // Sample background at x = 40 and x = W - 41
+    let bgR = 0, bgG = 0, bgB = 0, bgSamples = 0;
+    for (let y = 20; y < H - 20; y += 8) {
+      const [r1, g1, b1] = getPx(40, y);
+      const [r2, g2, b2] = getPx(W - 41, y);
+      bgR += r1 + r2;
+      bgG += g1 + g2;
+      bgB += b1 + b2;
+      bgSamples += 2;
+    }
+    bgR /= bgSamples;
+    bgG /= bgSamples;
+    bgB /= bgSamples;
+
+    const colorDist = (r, g, b, r0, g0, b0) =>
+      Math.hypot(r - r0, g - g0, b - b0);
+
+    // 1. Find jar silhouette with pixel threshold 70
+    let topY = H;
+    let botY = 0;
+    for (let y = 0; y < H; y++) {
+      let rowHasJar = false;
+      for (let x = 20; x < W - 20; x += 2) {
+        const [r, g, b] = getPx(x, y);
+        if (colorDist(r, g, b, bgR, bgG, bgB) > 70) {
+          rowHasJar = true;
+          break;
+        }
+      }
+      if (rowHasJar) {
+        if (y < topY) topY = y;
+        if (y > botY) botY = y;
+      }
+    }
+
+    const jarH = Math.max(1, botY - topY);
+    // 2. Label spans jar height fractions .330 to .804
+    const lblTopY = Math.round(topY + 0.330 * jarH);
+    const lblBotY = Math.round(topY + 0.804 * jarH);
+    const lblMidY = Math.round((lblTopY + lblBotY) * 0.5);
+
+    // 3. Find label's left and right edges at middle row (threshold 60)
+    let leftX = Math.floor(W * 0.25);
+    let rightX = Math.floor(W * 0.75);
+    for (let x = 10; x < W * 0.5; x++) {
+      const [r, g, b] = getPx(x, lblMidY);
+      if (colorDist(r, g, b, bgR, bgG, bgB) > 60) {
+        leftX = x;
+        break;
+      }
+    }
+    for (let x = W - 11; x > W * 0.5; x--) {
+      const [r, g, b] = getPx(x, lblMidY);
+      if (colorDist(r, g, b, bgR, bgG, bgB) > 60) {
+        rightX = x;
+        break;
+      }
+    }
+
+    const cx = (leftX + rightX) * 0.5;
+    const rPx = Math.max(10, (rightX - leftX) * 0.5);
+
+    // Median kraft colour from plain-paper rows near top of label (.04 - .10)
+    const paperStartY = Math.round(lblTopY + 0.04 * (lblBotY - lblTopY));
+    const paperEndY = Math.round(lblTopY + 0.10 * (lblBotY - lblTopY));
+    const rs = [], gs = [], bs = [];
+    for (let y = paperStartY; y <= paperEndY; y++) {
+      for (let x = Math.round(cx - rPx * 0.6); x <= Math.round(cx + rPx * 0.6); x += 4) {
+        const [r, g, b] = getPx(x, y);
+        rs.push(r);
+        gs.push(g);
+        bs.push(b);
+      }
+    }
+    rs.sort((a, b) => a - b);
+    gs.sort((a, b) => a - b);
+    bs.sort((a, b) => a - b);
+    const mid = Math.floor(rs.length / 2);
+    const medR = rs[mid] || 215;
+    const medG = gs[mid] || 195;
+    const medB = bs[mid] || 165;
+
+    // 4. Unwrap label onto 2048-wide canvas
+    const outW = 2048;
+    const lblSrcH = Math.max(10, lblBotY - lblTopY);
+    const outH = Math.max(256, Math.round(2048 / ((2 * Math.PI * 1.012) / 0.5)));
+
+    const outCv = document.createElement('canvas');
+    outCv.width = outW;
+    outCv.height = outH;
+    const octx = outCv.getContext('2d');
+    octx.fillStyle = `rgb(${medR}, ${medG}, ${medB})`;
+    octx.fillRect(0, 0, outW, outH);
+
+    const outImg = octx.getImageData(0, 0, outW, outH);
+    const od = outImg.data;
+
+    const maxRad = (74 * Math.PI) / 180;
+    const fadeStartRad = (64 * Math.PI) / 180;
+
+    // 5. Studio shading profile across source columns
+    const colProf = new Float32Array(W);
+    for (let x = 0; x < W; x++) {
+      let sumLum = 0;
+      let cnt = 0;
+      for (let y = paperStartY; y <= paperEndY; y++) {
+        const [r, g, b] = getPx(x, y);
+        sumLum += 0.299 * r + 0.587 * g + 0.114 * b;
+        cnt++;
+      }
+      colProf[x] = cnt > 0 ? sumLum / cnt : 180;
+    }
+
+    // Smooth three times with +/- 20px box filter
+    let smoothProf = new Float32Array(colProf);
+    for (let pass = 0; pass < 3; pass++) {
+      const next = new Float32Array(W);
+      for (let x = 0; x < W; x++) {
+        let s = 0, c = 0;
+        const x0 = Math.max(0, x - 20);
+        const x1 = Math.min(W - 1, x + 20);
+        for (let k = x0; k <= x1; k++) {
+          s += smoothProf[k];
+          c++;
+        }
+        next[x] = s / c;
+      }
+      smoothProf = next;
+    }
+
+    let pmax = 0;
+    for (let x = Math.round(cx - rPx * 0.7); x <= Math.round(cx + rPx * 0.7); x++) {
+      if (smoothProf[x] > pmax) pmax = smoothProf[x];
+    }
+    if (pmax < 1) pmax = 200;
+
+    for (let u = 0; u < outW; u++) {
+      const theta = (u / outW - 0.5) * 2 * Math.PI;
+      const absTheta = Math.abs(theta);
+      if (absTheta > maxRad) continue;
+
+      let alpha = 1;
+      if (absTheta > fadeStartRad) {
+        alpha = 1 - (absTheta - fadeStartRad) / (maxRad - fadeStartRad);
+      }
+
+      const srcXFloat = cx + Math.sin(theta) * rPx;
+      const sx0 = clamp(Math.floor(srcXFloat), 0, W - 2);
+      const tx = srcXFloat - sx0;
+
+      const profVal = Math.max(1, smoothProf[sx0]);
+      const shadeGain = clamp(pmax / profVal, 1.0, 1.7);
+
+      for (let v = 0; v < outH; v++) {
+        const srcYFloat = lblTopY + (v / (outH - 1)) * lblSrcH;
+        const sy0 = clamp(Math.floor(srcYFloat), 0, H - 2);
+        const ty = srcYFloat - sy0;
+
+        const [r00, g00, b00] = getPx(sx0, sy0);
+        const [r10, g10, b10] = getPx(sx0 + 1, sy0);
+        const [r01, g01, b01] = getPx(sx0, sy0 + 1);
+        const [r11, g11, b11] = getPx(sx0 + 1, sy0 + 1);
+
+        const rTop = lerp(r00, r10, tx);
+        const gTop = lerp(g00, g10, tx);
+        const bTop = lerp(b00, b10, tx);
+
+        const rBot = lerp(r01, r11, tx);
+        const gBot = lerp(g01, g11, tx);
+        const bBot = lerp(b01, b11, tx);
+
+        const r = clamp(lerp(rTop, rBot, ty) * shadeGain, 0, 255);
+        const g = clamp(lerp(gTop, gBot, ty) * shadeGain, 0, 255);
+        const b = clamp(lerp(bTop, bBot, ty) * shadeGain, 0, 255);
+
+        const oIdx = (v * outW + u) * 4;
+        od[oIdx] = Math.round(lerp(medR, r, alpha));
+        od[oIdx + 1] = Math.round(lerp(medG, g, alpha));
+        od[oIdx + 2] = Math.round(lerp(medB, b, alpha));
+        od[oIdx + 3] = 255;
+      }
+    }
+
+    octx.putImageData(outImg, 0, 0);
+
+    const tex = new THREE.CanvasTexture(outCv);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 8;
+    tex.needsUpdate = true;
+    return tex;
+  }
+
+  prepareJarMesh(gltf, labelTex) {
+    let sourceMesh = null;
+    gltf.scene.updateMatrixWorld(true);
+    gltf.scene.traverse((child) => {
+      if (!sourceMesh && child.isMesh) {
+        sourceMesh = child;
+      }
+    });
+
+    const srcGeo = sourceMesh.geometry;
+    const worldMat = sourceMesh.matrixWorld;
+    const normalMat = new THREE.Matrix3().getNormalMatrix(worldMat);
+
+    const posAttr = srcGeo.getAttribute('position');
+    const normAttr = srcGeo.getAttribute('normal');
+    const uvAttr = srcGeo.getAttribute('uv');
+    const indexAttr = srcGeo.getIndex();
+
+    const triCount = indexAttr ? indexAttr.count / 3 : posAttr.count / 3;
+    const vertCount = triCount * 3;
+
+    const positions = new Float32Array(vertCount * 3);
+    const normals = new Float32Array(vertCount * 3);
+    const uvs = new Float32Array(vertCount * 2);
+
+    const vTmp = new THREE.Vector3();
+    const nTmp = new THREE.Vector3();
+
+    const box = new THREE.Box3();
+
+    for (let i = 0; i < vertCount; i++) {
+      const srcIdx = indexAttr ? indexAttr.getX(i) : i;
+      vTmp.fromBufferAttribute(posAttr, srcIdx).applyMatrix4(worldMat);
+      positions[i * 3] = vTmp.x;
+      positions[i * 3 + 1] = vTmp.y;
+      positions[i * 3 + 2] = vTmp.z;
+      box.expandByPoint(vTmp);
+
+      if (normAttr) {
+        nTmp.fromBufferAttribute(normAttr, srcIdx).applyMatrix3(normalMat).normalize();
+        normals[i * 3] = nTmp.x;
+        normals[i * 3 + 1] = nTmp.y;
+        normals[i * 3 + 2] = nTmp.z;
+      }
+      if (uvAttr) {
+        uvs[i * 2] = uvAttr.getX(srcIdx);
+        uvs[i * 2 + 1] = uvAttr.getY(srcIdx);
+      }
+    }
+
+    const center = new THREE.Vector3();
+    const size = new THREE.Vector3();
+    box.getCenter(center);
+    box.getSize(size);
+    const invH = 1 / Math.max(size.y, 1e-5);
+    const aspect = size.x / Math.max(size.y, 1e-5);
+
+    // Centre and normalize height to 1 (y spans -0.5 to 0.5)
+    let widestRadius = 0;
+    for (let i = 0; i < vertCount; i++) {
+      const x = (positions[i * 3] - center.x) * invH;
+      const y = (positions[i * 3 + 1] - center.y) * invH;
+      const z = (positions[i * 3 + 2] - center.z) * invH;
+      positions[i * 3] = x;
+      positions[i * 3 + 1] = y;
+      positions[i * 3 + 2] = z;
+
+      if (y >= -0.17 && y <= 0.07) {
+        const r = Math.hypot(x, z);
+        if (r > widestRadius) widestRadius = r;
+      }
+    }
+
+    // Split lid vs body by triangle centroid y > 0.365
+    const bodyPos = [];
+    const bodyNorm = [];
+    const bodyUv = [];
+    const lidPos = [];
+    const lidNorm = [];
+    const lidUv = [];
+
+    for (let t = 0; t < triCount; t++) {
+      const i0 = t * 3;
+      const i1 = t * 3 + 1;
+      const i2 = t * 3 + 2;
+      const cy = (positions[i0 * 3 + 1] + positions[i1 * 3 + 1] + positions[i2 * 3 + 1]) / 3;
+      const isLid = cy > 0.365;
+
+      const targetP = isLid ? lidPos : bodyPos;
+      const targetN = isLid ? lidNorm : bodyNorm;
+      const targetU = isLid ? lidUv : bodyUv;
+
+      for (const idx of [i0, i1, i2]) {
+        targetP.push(positions[idx * 3], positions[idx * 3 + 1], positions[idx * 3 + 2]);
+        targetN.push(normals[idx * 3], normals[idx * 3 + 1], normals[idx * 3 + 2]);
+        targetU.push(uvs[idx * 2], uvs[idx * 2 + 1]);
+      }
+    }
+
+    const makeGeo = (p, n, u) => {
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
+      g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3));
+      g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2));
+      return g;
+    };
+
+    const bodyGeo = makeGeo(bodyPos, bodyNorm, bodyUv);
+    const lidGeo = makeGeo(lidPos, lidNorm, lidUv);
+
+    const baseMat = Array.isArray(sourceMesh.material)
+      ? sourceMesh.material[0]
+      : sourceMesh.material;
+
+    const bodyMat = baseMat.clone();
+    const lidMat = baseMat.clone();
+
+    const root = new THREE.Group();
+    const spinGroup = new THREE.Group();
+    const lidGroup = new THREE.Group();
+
+    const bodyMesh = new THREE.Mesh(bodyGeo, bodyMat);
+    const lidMesh = new THREE.Mesh(lidGeo, lidMat);
+    lidGroup.add(lidMesh);
+
+    spinGroup.add(bodyMesh);
+    spinGroup.add(lidGroup);
+
+    // Crisp label band cylinder
+    let labelMat = null;
+    if (labelTex && widestRadius > 0) {
+      const lblTopY = 0.5 - 0.330; // 0.170
+      const lblBotY = 0.5 - 0.804; // -0.304
+      const cylH = lblTopY - lblBotY + 0.01;
+      const cylCenterY = (lblTopY + lblBotY) * 0.5;
+      const cylR = 1.012 * widestRadius;
+
+      const cylGeo = new THREE.CylinderGeometry(cylR, cylR, cylH, 160, 1, true, -Math.PI, Math.PI * 2);
+      labelMat = new THREE.MeshStandardMaterial({
+        map: labelTex,
+        roughness: 0.86,
+        metalness: 0
+      });
+      const labelMesh = new THREE.Mesh(cylGeo, labelMat);
+      labelMesh.position.y = cylCenterY;
+      spinGroup.add(labelMesh);
+    }
+
+    root.add(spinGroup);
+    root.visible = false;
+    this.scene.add(root);
+
+    return {
+      root,
+      spinGroup,
+      lidGroup,
+      bodyMat,
+      lidMat,
+      labelMat,
+      aspect,
+      textures: [bodyMat.map, lidMat.map, labelTex].filter(Boolean)
+    };
+  }
+
+  async loadAllJarsSequentially() {
+    for (let i = 0; i < FLAVOURS.length; i++) {
+      const flv = FLAVOURS[i];
+      try {
+        const [gltf, labelTex] = await Promise.all([
+          this.loader.loadAsync(ASSETS.glb(flv.key)),
+          this.buildCrispLabelTexture(ASSETS.stills[flv.key]).catch(() => null)
+        ]);
+        await this.nextFrame();
+        const jarObj = this.prepareJarMesh(gltf, labelTex);
+        this.jars[i] = jarObj;
+        this.readyCount++;
+        if (i === 0) {
+          classicJarAspect = jarObj.aspect || 0.735;
+        }
+        await this.nextFrame();
+      } catch (err) {
+        console.warn('Jar load error:', flv.key, err);
+      }
+    }
+
+    // Pre-upload every texture one per frame
+    for (const jar of this.jars) {
+      if (!jar) continue;
+      for (const tex of jar.textures) {
+        this.renderer.initTexture(tex);
+        await this.nextFrame();
+      }
+    }
+
+    // Compile shaders with all jars briefly visible
+    const prevVis = this.jars.map((j) => (j ? j.root.visible : false));
+    this.jars.forEach((j) => {
+      if (j) j.root.visible = true;
+    });
+    if (this.renderer.compileAsync) {
+      await this.renderer.compileAsync(this.scene, this.camera);
+    }
+    this.jars.forEach((j, idx) => {
+      if (j) j.root.visible = prevVis[idx];
+    });
+    this.lastRenderKey = '';
+  }
+
+  placeJarScreenSpace(jar, pose) {
+    const WPP = (2 * 10 * Math.tan((9 * Math.PI) / 180)) / VH;
+    jar.root.position.set(
+      (pose.x - VW * 0.5) * WPP,
+      (VH * 0.5 - pose.y) * WPP,
+      0
+    );
+    const s = pose.h * WPP;
+    jar.root.scale.set(s, s, s);
+    jar.root.rotation.set(0, 0, THREE.MathUtils.degToRad(pose.rz));
+  }
+
+  setJarBrightness(jar, b) {
+    jar.bodyMat.color.setRGB(b, b, b);
+    jar.lidMat.color.setRGB(b, b, b);
+    if (jar.labelMat) {
+      jar.labelMat.color.setRGB(b, b, b);
+    }
+  }
+
+  update(T) {
+    const anyVisible = T > 0 && T <= 8.45 && this.readyCount > 0;
+
+    if (!anyVisible) {
+      if (this.canvas.style.visibility !== 'hidden') {
+        this.canvas.style.visibility = 'hidden';
+      }
+      for (const jar of this.jars) {
+        if (jar) jar.root.visible = false;
+      }
+      return;
+    }
+
+    if (this.canvas.style.visibility !== 'visible') {
+      this.canvas.style.visibility = 'visible';
+    }
+
+    // Exit fade out 8.25 -> 8.45
+    const exitAlpha = 1 - seg(T, 8.25, 8.45);
+    this.canvas.style.opacity = String(exitAlpha);
+
+    const renderKey = `${T.toFixed(5)}_${VW}_${VH}_${this.readyCount}`;
+    if (renderKey === this.lastRenderKey) {
+      return;
+    }
+    this.lastRenderKey = renderKey;
+
+    const heroPose = getHeroJarPose();
+    const orbitPose = getOrbitJarPose();
+    const carPose = getCarouselJarPose();
+
+    const desktopSlots = [0, 0.17, 0.29, 0.39, 0.475, 0.55].map((f) => f * VW);
+    const mobileSlots = [0, 0.62, 1.05, 1.4, 1.7, 2.0].map((f) => f * 0.55 * VW);
+    const slotOffsets = isMobile ? mobileSlots : desktopSlots;
+    const slotScales = [1, 0.68, 0.64, 0.6, 0.57, 0.54];
+
+    const sampleSlot = (arr, absD) => {
+      const idx0 = Math.min(Math.floor(absD), arr.length - 1);
+      const idx1 = Math.min(idx0 + 1, arr.length - 1);
+      return lerp(arr[idx0], arr[idx1], absD - idx0);
+    };
+
+    // Carousel position & glide fraction
+    const k = Math.min(Math.max(Math.floor(T - 3), 0), 4);
+    const frac = T >= 3 ? (T >= 8 ? 0 : T - 3 - k) : 0;
+    const pos = T >= 8 ? 5 : T >= 3 ? k + easeOutQuart(frac) : 0;
+
+    for (let i = 0; i < FLAVOURS.length; i++) {
+      const jar = this.jars[i];
+      if (!jar) continue;
+
+      if (i === 0) {
+        jar.root.visible = true;
+        this.setJarBrightness(jar, 1);
+
+        if (T <= 1) {
+          // 0 < T <= 1: Lid drop on hero pose
+          this.placeJarScreenSpace(jar, heroPose);
+          jar.spinGroup.rotation.y = 0;
+
+          if (T < 0.45) {
+            jar.lidGroup.visible = false;
+          } else {
+            jar.lidGroup.visible = true;
+            const lp = seg(T, 0.45, 0.85);
+            const lift =
+              (1 - easeOutBack(lp, 1.15)) * ((heroPose.y + heroPose.h) / heroPose.h + 0.2);
+            jar.lidGroup.position.y = lift;
+          }
+        } else if (T <= 2) {
+          // 1 < T <= 2: Transition to Orbit pose
+          jar.lidGroup.visible = true;
+          jar.lidGroup.position.y = 0;
+          jar.spinGroup.rotation.y = 0;
+          const p = lerpPose(heroPose, orbitPose, easeInOutCubic(seg(T, 1, 1.4)));
+          this.placeJarScreenSpace(jar, p);
+        } else if (T < 3) {
+          // 2 < T < 3: Transition to Carousel centre
+          jar.lidGroup.visible = true;
+          jar.lidGroup.position.y = 0;
+          jar.spinGroup.rotation.y = 0;
+          const p = lerpPose(orbitPose, carPose, easeInOutCubic(seg(T, 2.2, 2.8)));
+          this.placeJarScreenSpace(jar, p);
+        } else {
+          // T >= 3: Carousel row
+          jar.lidGroup.visible = true;
+          jar.lidGroup.position.y = 0;
+          this.applyCarouselTransform(jar, i, pos, frac, carPose, slotOffsets, slotScales, sampleSlot);
+        }
+      } else {
+        // Jars 1..5
+        if (T <= 2.3) {
+          jar.root.visible = false;
+        } else if (T < 3) {
+          jar.root.visible = true;
+          jar.lidGroup.visible = true;
+          jar.lidGroup.position.y = 0;
+
+          const rawE = clamp(seg(T, 2.3, 3) * 1.3 - 0.06 * i, 0, 1);
+          const e = easeOutQuart(rawE);
+
+          const d = i; // pos = 0 during entry
+          const targetX = carPose.x + sampleSlot(slotOffsets, d);
+          const sc = sampleSlot(slotScales, d);
+          const targetY = carPose.y - (1 - sc) * carPose.h * 0.06;
+          const rz = -(12 * Math.min(d, 1) + 2 * Math.max(d - 1, 0));
+          const bright = Math.max(0.18, lerp(1, 0.3, clamp(d)) - 0.04 * Math.max(d - 1, 0));
+
+          const curX = targetX + (1 - e) * 0.75 * VW;
+          this.placeJarScreenSpace(jar, {
+            x: curX,
+            y: targetY,
+            h: carPose.h * sc,
+            rz
+          });
+          this.setJarBrightness(jar, bright);
+          jar.spinGroup.rotation.y = (1 - e) * 2 * Math.PI - clamp(d * 0.22, -0.5, 0.5);
+        } else {
+          jar.root.visible = true;
+          jar.lidGroup.visible = true;
+          jar.lidGroup.position.y = 0;
+          this.applyCarouselTransform(jar, i, pos, frac, carPose, slotOffsets, slotScales, sampleSlot);
+        }
+      }
+    }
+
+    this.renderer.render(this.scene, this.camera);
+  }
+
+  applyCarouselTransform(jar, i, pos, frac, carPose, slotOffsets, slotScales, sampleSlot) {
+    const d = i - pos;
+    const absD = Math.abs(d);
+    const sgn = Math.sign(d);
+
+    const x = carPose.x + sgn * sampleSlot(slotOffsets, absD);
+    const sc = sampleSlot(slotScales, absD);
+    const y = carPose.y - (1 - sc) * carPose.h * 0.06;
+    let rz = -sgn * (12 * Math.min(absD, 1) + 2 * Math.max(absD - 1, 0));
+
+    if (absD < 0.5 && frac > 0) {
+      rz += Math.sin(2 * Math.PI * frac) * (1 - frac) * 5;
+    }
+
+    const bright = Math.max(0.18, lerp(1, 0.3, clamp(absD)) - 0.04 * Math.max(absD - 1, 0));
+    this.setJarBrightness(jar, bright);
+
+    const glideSpin = frac > 0 ? -2 * Math.PI * (1 - easeOutQuart(frac)) : 0;
+    const inwardAngle = -clamp(d * 0.22, -0.5, 0.5);
+    jar.spinGroup.rotation.y = glideSpin + inwardAngle;
+
+    this.placeJarScreenSpace(jar, {
+      x,
+      y,
+      h: carPose.h * sc,
+      rz
+    });
+  }
+}
+
+const jarStage = new JarStage3D(dom.gl);
+
+// ============================================================================
+// 8. UI REVEAL & LAYER UPDATES
+// ============================================================================
+function reveal(el, p, dy = 0, blur = 0) {
+  p = clamp(p, 0, 1);
+  if (p <= 0.001) {
+    el.style.opacity = '0';
+    return;
+  }
+  const e = easeOutCubic(p);
+  const scaleU = Math.max(U, 0.6);
+  el.style.opacity = String(e);
+  const ty = (1 - e) * dy * scaleU;
+  const bl = (1 - e) * blur;
+
+  if (el.dataset.centerX === '1') {
+    el.style.transform = `translate3d(-50%, ${ty}px, 0)`;
+  } else {
+    el.style.transform = `translate3d(0, ${ty}px, 0)`;
+  }
+  el.style.filter = bl > 0.05 ? `blur(${bl.toFixed(2)}px)` : 'none';
+}
+
+// Mark horizontally centered elements
+[
+  dom.orbitTitle,
+  dom.orbitSub,
+  dom.carTitle,
+  dom.carSub,
+  dom.carControls
+].forEach((el) => {
+  el.dataset.centerX = '1';
+});
+
+function getStageBgColor(T) {
+  if (T <= 0.45) return '#DED5C4';
+  if (T <= 1.0) return '#F6F3EE';
+  if (T <= 2.35) {
+    return mixHex('#F6F3EE', '#EEE8DC', easeOutCubic(seg(T, 1, 1.15)));
+  }
+  if (T <= 8.45) return '#17130A';
+  return '#E7DFD2';
+}
+
+function updateOrbitLayer(T, nowSec) {
+  const active = T > 1 && T < 2.35;
+  if (!active) {
+    if (dom.orbitBack.style.visibility !== 'hidden') dom.orbitBack.style.visibility = 'hidden';
+    if (dom.orbit.style.visibility !== 'hidden') dom.orbit.style.visibility = 'hidden';
+    if (dom.chunks.style.visibility !== 'hidden') dom.chunks.style.visibility = 'hidden';
+    return;
+  }
+
+  dom.orbitBack.style.visibility = 'visible';
+  dom.orbit.style.visibility = 'visible';
+  dom.chunks.style.visibility = 'visible';
+
+  const orbitPose = getOrbitJarPose();
+  const r = orbitPose.h * (isMobile ? 0.66 : 0.64);
+  const fadeOut = 1 - seg(T, 2, 2.2);
+
+  // Dotted ring
+  const svgSize = Math.round(2 * r + 4);
+  dom.orbitRingSvg.setAttribute('width', svgSize);
+  dom.orbitRingSvg.setAttribute('height', svgSize);
+  dom.orbitRingSvg.style.left = `${orbitPose.x}px`;
+  dom.orbitRingSvg.style.top = `${orbitPose.y}px`;
+  dom.orbitRingCircle.setAttribute('cx', svgSize * 0.5);
+  dom.orbitRingCircle.setAttribute('cy', svgSize * 0.5);
+  dom.orbitRingCircle.setAttribute('r', r);
+  dom.orbitBack.style.opacity = String(easeOutCubic(seg(T, 1.1, 1.4)) * fadeOut);
+
+  // Title & Subtitle positions
+  const titleTop = isMobile
+    ? orbitPose.y + r + 0.78 * r
+    : orbitPose.y + r + 58 * U;
+  dom.orbitTitle.style.top = `${titleTop}px`;
+  const titleH = dom.orbitTitle.offsetHeight || (isMobile ? 24 : 36 * U);
+  dom.orbitSub.style.top = `${titleTop + titleH + 10 * Math.max(U, 0.6)}px`;
+
+  dom.orbit.style.opacity = String(fadeOut);
+  reveal(dom.orbitTitle, seg(T, 1.05, 1.5), 12, 10);
+  reveal(dom.orbitSub, seg(T, 1.12, 1.55), 10, 8);
+
+  // Callouts
+  const calloutSpecs = isMobile ? CALLOUTS_MOBILE : CALLOUTS_DESKTOP;
+  dom.callouts.forEach((el, i) => {
+    const spec = calloutSpecs[i];
+    const p = seg(T, 1.22 + 0.12 * i, 1.48 + 0.12 * i);
+    const e = easeOutCubic(p);
+    el.style.opacity = String(e);
+    const bl = (1 - e) * 6;
+    el.style.filter = bl > 0.05 ? `blur(${bl.toFixed(2)}px)` : 'none';
+
+    const ax = orbitPose.x + spec.pos[0] * r;
+    const ay = orbitPose.y + spec.pos[1] * r;
+    const w = el.offsetWidth || 120;
+    const h = el.offsetHeight || 20;
+
+    let left = spec.align === 'right' ? ax - w : ax;
+    if (isMobile) {
+      left = clamp(left, 8, VW - w - 8);
+    }
+    const top = clamp(ay - h * 0.5, 8, VH - h - 8);
+    el.style.left = `${left}px`;
+    el.style.top = `${top}px`;
+  });
+
+  // 5 Coconut Chunks
+  dom.chunks.style.opacity = String(fadeOut);
+  const dispW = isMobile ? 54 * uM : 78 * U;
+  const bobScale = Math.max(U, 0.6);
+
+  CHUNK_CROPS.forEach((item, i) => {
+    const el = dom.chunkEls[i];
+    const [bx, by, bw, bh] = item.box;
+    const dispH = dispW * (bh / bw);
+    const scaleRatio = dispW / bw;
+
+    el.style.width = `${dispW}px`;
+    el.style.height = `${dispH}px`;
+    el.style.backgroundSize = `${2048 * scaleRatio}px ${2048 * scaleRatio}px`;
+    el.style.backgroundPosition = `${-bx * scaleRatio}px ${-by * scaleRatio}px`;
+
+    const cx = orbitPose.x + item.pos[0] * r;
+    const cy = orbitPose.y + item.pos[1] * r;
+    el.style.left = `${cx - dispW * 0.5}px`;
+    el.style.top = `${cy - dispH * 0.5}px`;
+
+    const popP = seg(T, 1.12 + 0.05 * i, 1.35 + 0.05 * i);
+    const sc = lerp(0.6, 1, easeOutBack(popP, 1.6));
+    const op = easeOutCubic(popP);
+    const bobY = Math.sin(2.1 * nowSec + 1.7 * i) * 4 * bobScale;
+    const rot = item.rot + Math.sin(1.6 * nowSec + i) * 4;
+
+    el.style.opacity = String(op);
+    el.style.transform = `translate3d(0, ${bobY}px, 0) rotate(${rot}deg) scale(${sc})`;
+  });
+}
+
+let lastDisplayedFlavourIdx = -1;
+
+function updateCarouselLayer(T) {
+  const active = T > 2.3 && T < 8.5;
+  if (!active) {
+    if (dom.car.style.visibility !== 'hidden') dom.car.style.visibility = 'hidden';
+    if (dom.glow.style.visibility !== 'hidden') dom.glow.style.visibility = 'hidden';
+    return;
+  }
+
+  dom.car.style.visibility = 'visible';
+  dom.glow.style.visibility = 'visible';
+
+  const carPose = getCarouselJarPose();
+  const fadeOut = 1 - seg(T, 8, 8.25);
+
+  // Layout positions
+  const titleTop = (isMobile ? 0.08 : 0.075) * VH;
+  dom.carTitle.style.top = `${titleTop}px`;
+  const titleH = dom.carTitle.offsetHeight || (isMobile ? 24 : 36 * U);
+  dom.carSub.style.top = `${titleTop + titleH + 12 * Math.max(U, 0.6)}px`;
+
+  const jarBottom = carPose.y + carPose.h * 0.5;
+  const nameTop = jarBottom + (isMobile ? 34 : 46 * Math.max(U, 0.55));
+  dom.carName.style.top = `${nameTop}px`;
+  const nameH = dom.carName.offsetHeight || (isMobile ? 32 : 38 * U);
+  const descTop = nameTop + nameH + 10 * Math.max(U, 0.6);
+  dom.carDesc.style.top = `${descTop}px`;
+  const descH = dom.carDesc.offsetHeight || (isMobile ? 36 : 20 * U);
+  dom.carControls.style.top = `${descTop + descH + 22 * Math.max(U, 0.6)}px`;
+
+  // Reveals
+  reveal(dom.carTitle, seg(T, 2.55, 2.95) * fadeOut, 14, 6);
+  reveal(dom.carSub, seg(T, 2.6, 3.0) * fadeOut, 14, 0);
+  reveal(dom.carControls, seg(T, 2.7, 3.05) * fadeOut, 14, 0);
+
+  const controlsClickable = T >= 3 && T <= 8;
+  dom.carControls.style.pointerEvents = controlsClickable ? 'auto' : 'none';
+
+  // Carousel pos & frac
+  const k = Math.min(Math.max(Math.floor(T - 3), 0), 4);
+  const frac = T >= 3 ? (T >= 8 ? 0 : T - 3 - k) : 0;
+  const pos = T >= 8 ? 5 : T >= 3 ? k + easeOutQuart(frac) : 0;
+
+  // Name & description mid-glide dip
+  const textOp = seg(T, 2.65, 3.0) * fadeOut * (1 - Math.sin(Math.PI * frac));
+  const textTy = (1 - textOp) * 10;
+  dom.carName.style.opacity = String(textOp);
+  dom.carName.style.transform = `translate3d(-50%, ${textTy}px, 0)`;
+  dom.carDesc.style.opacity = String(textOp);
+  dom.carDesc.style.transform = `translate3d(-50%, ${textTy}px, 0)`;
+
+  const flvIdx = clamp(Math.round(pos), 0, FLAVOURS.length - 1);
+  if (flvIdx !== lastDisplayedFlavourIdx) {
+    lastDisplayedFlavourIdx = flvIdx;
+    const flv = FLAVOURS[flvIdx];
+    dom.carName.textContent = flv.name;
+    dom.carName.style.color = flv.ink;
+    dom.carDesc.textContent = flv.desc;
+  }
+
+  // Glow pool
+  const f0 = clamp(Math.floor(pos), 0, FLAVOURS.length - 1);
+  const f1 = clamp(Math.ceil(pos), 0, FLAVOURS.length - 1);
+  const glowColor = mixHex(FLAVOURS[f0].glow, FLAVOURS[f1].glow, pos - f0);
+  const glowOp = seg(T, 2.5, 3.0) * (1 - seg(T, 8, 8.3));
+
+  dom.glow.style.width = `${1.25 * carPose.h}px`;
+  dom.glow.style.height = `${0.3 * carPose.h}px`;
+  dom.glow.style.left = `${carPose.x}px`;
+  dom.glow.style.top = `${carPose.y + 0.47 * carPose.h}px`;
+  dom.glow.style.background = `radial-gradient(closest-side, ${glowColor}, transparent)`;
+  dom.glow.style.opacity = String(glowOp);
+}
+
+let storyInitialized = false;
+let storyPlaying = false;
+
+function updateStoryLayer(T) {
+  const active = T > 8.4;
+  if (!active) {
+    if (dom.story.style.visibility !== 'hidden') dom.story.style.visibility = 'hidden';
+    if (dom.storyUI.style.visibility !== 'hidden') dom.storyUI.style.visibility = 'hidden';
+    if (storyPlaying) {
+      dom.storyVid.pause();
+      storyPlaying = false;
+    }
+    return;
+  }
+
+  dom.story.style.visibility = 'visible';
+  dom.storyUI.style.visibility = 'visible';
+
+  if (!storyInitialized) {
+    storyInitialized = true;
+    dom.storyVid.poster = ASSETS.storyPoster;
+    dom.storyVid.src = ASSETS.storyVid;
+  }
+
+  if (!storyPlaying) {
+    storyPlaying = true;
+    dom.storyVid.play().catch(() => {});
+  }
+
+  dom.storyVid.style.opacity = String(easeOutCubic(seg(T, 8.45, 8.7)));
+  reveal(dom.storyTitle, seg(T, 8.55, 8.8), 0, 10);
+
+  const seqEls = [
+    dom.storySub,
+    dom.storyPara,
+    dom.storyRule,
+    dom.storyStats[0],
+    dom.storyStats[1],
+    dom.storyStats[2],
+    dom.storyShopBtn
+  ];
+
+  seqEls.forEach((el, i) => {
+    const p = seg(T, 8.6 + 0.035 * i, 8.8 + 0.03 * i);
+    reveal(el, p, 16, 0);
+  });
+}
+
+// ============================================================================
+// 9. STATE MACHINE & INPUT GESTURE QUEUE
+// ============================================================================
+let heroP = 0;
+let heroTarget = 0;
+let T = 0;
+let Tt = 0;
+
+const SEGMENT_DURATIONS = [
+  1.2,  // 0 -> 1
+  1.8,  // 1 -> 2
+  1.6,  // 2 -> 3
+  0.75, // 3 -> 4
+  0.75, // 4 -> 5
+  0.75, // 5 -> 6
+  0.75, // 6 -> 7
+  0.75, // 7 -> 8
+  2.0   // 8 -> 9
+];
+
+let lastWheelTime = 0;
+let recentPeak = 0;
+let lastStepTime = 0;
+let queuedStep = null; // { dir: 1 | -1, expiresAt: number }
+let heroExitTime = 0;
+
+function getRequiredCooldown() {
+  return T >= 3 && T <= 8 && Tt >= 3 && Tt <= 8 ? 1100 : 350;
+}
+
+function executeStep(dir, nowMs) {
+  if (T !== Tt) return false;
+  if (nowMs - lastStepTime < getRequiredCooldown()) return false;
+
+  if (dir > 0) {
+    if (Tt >= 9) return false;
+    Tt = Math.round(T) + 1;
+    lastStepTime = nowMs;
+    return true;
+  } else {
+    if (Tt <= 0) return false;
+    const nextT = Math.round(T) - 1;
+    Tt = nextT;
+    lastStepTime = nowMs;
+    if (nextT === 0) {
+      heroTarget = 0.97;
+    }
+    return true;
+  }
+}
+
+function queueOrStep(dir, nowMs) {
+  if (T === Tt && nowMs - lastStepTime >= getRequiredCooldown()) {
+    executeStep(dir, nowMs);
+  } else {
+    queuedStep = { dir, expiresAt: nowMs + 1600 };
+  }
+}
+
+window.addEventListener(
+  'wheel',
+  (e) => {
+    e.preventDefault();
+    const now = performance.now();
+    let delta = e.deltaY;
+    if (e.deltaMode === 1) delta *= 40;
+    else if (e.deltaMode === 2) delta *= VH;
+
+    if (Math.abs(delta) < 0.5) return;
+    const dir = delta > 0 ? 1 : -1;
+
+    // Hero scrubbing when T == 0 and Tt == 0
+    if (T === 0 && Tt === 0) {
+      recentPeak = Math.abs(delta);
+      lastWheelTime = now;
+
+      if (heroTarget >= 1 && heroP > 0.985 && dir > 0) {
+        Tt = 1;
+        lastStepTime = now;
+        heroExitTime = now;
+        queuedStep = null;
+        return;
+      }
+
+      heroTarget = clamp(heroTarget + delta / 2400, 0, 1);
+      return;
+    }
+
+    // Ignore residual hero trackpad inertia right after crossing into T=1
+    if (T <= 1 && Tt === 1 && now - heroExitTime < 450 && dir > 0) {
+      recentPeak = Math.max(recentPeak * 0.9, Math.abs(delta));
+      lastWheelTime = now;
+      return;
+    }
+
+    // Stepped gesture detection
+    const idleGap = now - lastWheelTime > 180;
+    const spikeOut = Math.abs(delta) > Math.max(14, 1.8 * recentPeak);
+    const sustainedScroll = Math.abs(delta) > 8 && now - lastStepTime > 1500;
+
+    recentPeak = Math.max(recentPeak * 0.9, Math.abs(delta));
+    lastWheelTime = now;
+
+    if (idleGap || spikeOut || sustainedScroll) {
+      queueOrStep(dir, now);
+    }
+  },
+  { passive: false }
+);
+
+// Touch handling
+let touchLastY = 0;
+let touchAccum = 0;
+let touchSteppedThisGesture = false;
+
+window.addEventListener(
+  'touchstart',
+  (e) => {
+    if (e.touches.length !== 1) return;
+    touchLastY = e.touches[0].clientY;
+    touchAccum = 0;
+    touchSteppedThisGesture = false;
+  },
+  { passive: true }
+);
+
+window.addEventListener(
+  'touchmove',
+  (e) => {
+    if (e.touches.length !== 1) return;
+    e.preventDefault();
+    const now = performance.now();
+    const y = e.touches[0].clientY;
+    const dy = touchLastY - y; // positive = swipe up / scroll down
+    touchLastY = y;
+
+    if (T === 0 && Tt === 0) {
+      if (heroTarget >= 1 && heroP > 0.985 && dy > 2) {
+        Tt = 1;
+        lastStepTime = now;
+        heroExitTime = now;
+        touchSteppedThisGesture = true;
+        return;
+      }
+      heroTarget = clamp(heroTarget + (dy * 2.4) / 2400, 0, 1);
+      return;
+    }
+
+    if (touchSteppedThisGesture) return;
+    touchAccum += dy;
+    if (Math.abs(touchAccum) >= 70) {
+      const dir = touchAccum > 0 ? 1 : -1;
+      touchSteppedThisGesture = true;
+      queueOrStep(dir, now);
+    }
+  },
+  { passive: false }
+);
+
+// Keyboard handling
+window.addEventListener('keydown', (e) => {
+  const now = performance.now();
+  const forwardKeys = ['ArrowDown', 'PageDown', ' '];
+  const backKeys = ['ArrowUp', 'PageUp'];
+
+  if (forwardKeys.includes(e.key)) {
+    e.preventDefault();
+    if (T === 0 && Tt === 0) {
+      if (heroTarget >= 1 && heroP > 0.985) {
+        Tt = 1;
+        lastStepTime = now;
+        heroExitTime = now;
+      } else {
+        heroTarget = clamp(heroTarget + 0.16, 0, 1);
+      }
+    } else {
+      queueOrStep(1, now);
+    }
+  } else if (backKeys.includes(e.key)) {
+    e.preventDefault();
+    if (T === 0 && Tt === 0) {
+      heroTarget = clamp(heroTarget - 0.16, 0, 1);
+    } else {
+      queueOrStep(-1, now);
+    }
+  }
+});
+
+// Carousel arrow buttons
+dom.carPrev.addEventListener('click', () => {
+  if (T === Tt && T >= 4 && T <= 8) {
+    executeStep(-1, performance.now());
+  }
+});
+
+dom.carNext.addEventListener('click', () => {
+  if (T === Tt && T >= 3 && T <= 7) {
+    executeStep(1, performance.now());
+  }
+});
+
+// Resize listener
+window.addEventListener('resize', () => {
+  VW = window.innerWidth;
+  VH = window.innerHeight;
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  U = Math.min(VW / 1440, VH / 900);
+  uM = Math.min(VW / 390, VH / 844);
+  isMobile = VW < 820 && VH > VW;
+  jarStage.onResize();
+});
+
+// ============================================================================
+// 10. MAIN RENDER LOOP
+// ============================================================================
+let lastFrameTime = performance.now();
+
+function tick(now) {
+  requestAnimationFrame(tick);
+
+  const dt = Math.min((now - lastFrameTime) / 1000, 0.1);
+  lastFrameTime = now;
+  const nowSec = now * 0.001;
+
+  // Ease heroP toward heroTarget
+  if (T === 0 && Tt === 0) {
+    const alpha = reducedMotion ? 1 : 1 - Math.exp(-7 * dt);
+    heroP += (heroTarget - heroP) * alpha;
+    if (Math.abs(heroTarget - heroP) < 0.0002) {
+      heroP = heroTarget;
+    }
+  } else {
+    heroP = 1;
+    heroTarget = 1;
+  }
+
+  // Advance T toward Tt without crossing integer boundaries in a single frame
+  if (T !== Tt) {
+    const dir = Tt > T ? 1 : -1;
+    const segIdx = dir > 0 ? Math.floor(T) : Math.ceil(T) - 1;
+    const clampedSeg = clamp(segIdx, 0, SEGMENT_DURATIONS.length - 1);
+    const dur = reducedMotion ? 0.25 : SEGMENT_DURATIONS[clampedSeg];
+    const step = dt / dur;
+
+    if (dir > 0) {
+      const boundary = Math.floor(T) + 1;
+      T = Math.min(T + step, boundary, Tt);
+    } else {
+      const boundary = Math.ceil(T) - 1;
+      T = Math.max(T - step, boundary, Tt);
+    }
+
+    if (Math.abs(Tt - T) < 1e-5) {
+      T = Tt;
+    }
+  }
+
+  // Drain queued step if ready
+  if (queuedStep) {
+    if (now > queuedStep.expiresAt) {
+      queuedStep = null;
+    } else if (T === Tt && now - lastStepTime >= getRequiredCooldown()) {
+      const dir = queuedStep.dir;
+      queuedStep = null;
+      executeStep(dir, now);
+    }
+  }
+
+  // 1. Background stage color
+  dom.bg.style.backgroundColor = getStageBgColor(T);
+
+  // 2 & 3. Hero poster & video scrub canvas
+  heroPipeline.update(heroP, heroTarget, T);
+
+  // 4. Story video
+  updateStoryLayer(T);
+
+  // 5. Under-jar pixel dissolves (#dissA)
+  const heroPose = getHeroJarPose();
+  const orbitPose = getOrbitJarPose();
+  const carPose = getCarouselJarPose();
+
+  if (T > 0 && T < 1) {
+    dissolveA.render(
+      easeInOutCubic(seg(T, 0, 0.45)),
+      '#F6F3EE',
+      heroPose.x,
+      heroPose.y
+    );
+  } else if (T >= 2 && T <= 2.5) {
+    dissolveA.render(
+      easeInOutCubic(seg(T, 2, 2.35)),
+      '#17130A',
+      orbitPose.x,
+      orbitPose.y
+    );
+  } else {
+    dissolveA.render(0, '#F6F3EE', heroPose.x, heroPose.y);
+  }
+
+  // 6 & 12. Carousel UI & Glow pool
+  updateCarouselLayer(T);
+
+  // 7, 9, 10. Orbit Ring, Callouts & Chunks
+  updateOrbitLayer(T, nowSec);
+
+  // 8. Three.js 3D Jars
+  jarStage.update(T);
+
+  // 11. Over-jar exit dissolve (#dissB)
+  if (T > 8) {
+    dissolveB.render(
+      easeInOutCubic(seg(T, 8, 8.45)),
+      '#E7DFD2',
+      carPose.x,
+      carPose.y
+    );
+  } else {
+    dissolveB.render(0, '#E7DFD2', carPose.x, carPose.y);
+  }
+
+  // 13. Story UI
+  // (Updated inside updateStoryLayer)
+
+  // 14. Top Nav
+  const navOp = 1 - seg(T, 0, 0.3);
+  dom.nav.style.opacity = String(navOp);
+  dom.nav.style.pointerEvents = navOp > 0.1 ? 'auto' : 'none';
+
+  // 15. Scroll Hint
+  const hintOp = T > 0 ? 0 : 0.6 * (1 - seg(heroP, 0, 0.06));
+  dom.hint.style.opacity = String(hintOp);
+}
+
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>
